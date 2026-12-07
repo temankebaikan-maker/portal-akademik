@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rapor Digital Offline — Satuan Pendidikan</title>
   <meta name="theme-color" content="#1e3a5f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Rapor Digital" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <title>Rapor Digital Offline — Satuan Pendidikan</title>
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="pwaAppleIconLink" rel="apple-touch-icon" />
   <style>
     :root {
       --primary: #1e3a5f;
@@ -55,6 +54,10 @@
       font-size: 0.75rem;
       font-weight: 600;
     }
+    .badge-offline.is-offline {
+      background: #78350f;
+      color: #fef3c7;
+    }
     .save-status {
       font-size: 0.76rem;
       color: #e2e8f0;
@@ -62,6 +65,19 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
+    .update-banner {
+      background: #fef3c7;
+      border-bottom: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 8px 24px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+    .update-banner.show { display: flex; }
 
     .role-bar {
       background: #0f294a;
@@ -335,7 +351,7 @@
     }
     .rapor-sheet:last-child { page-break-after: auto; }
     .rapor-title { text-align: center; margin-bottom: 14px; border-bottom: 2px solid #0f172a; padding-bottom: 8px; }
-    .rapor-title h3 { margin: 0; font-size: 1.05rem; text-transform: uppercase; }
+    .rapor-title h3 { margin: 0; font-size: 1.12rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 800; }
     .rapor-meta { width: 100%; margin-bottom: 12px; font-size: 0.85rem; }
     .rapor-meta td { border: none; padding: 2px 6px; }
     .section-label { font-weight: 700; font-size: 0.88rem; margin: 12px 0 6px; color: #0f172a; }
@@ -352,7 +368,6 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
     #toast.show { opacity: 1; }
-
 
     /* TOMBOL & MODAL INFO PENGEMBANG */
     .dev-trigger-btn {
@@ -476,53 +491,8 @@
       margin-bottom: 14px;
     }
 
-    /* TOMBOL & MODAL INSTALASI APLIKASI (PWA) */
-    .btn-install-app {
-      background: #fbbf24;
-      color: #0f172a;
-      border: 1px solid #f59e0b;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 2px 6px rgba(251, 191, 36, 0.25);
-      transition: all 0.15s ease;
-    }
-    .btn-install-app:hover {
-      background: #f59e0b;
-      transform: translateY(-1px);
-    }
-    .btn-install-app.installed {
-      background: #14532d;
-      color: #bbf7d0;
-      border-color: #166534;
-      box-shadow: none;
-    }
-    .install-step-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 11px 13px;
-      margin-bottom: 10px;
-      font-size: 0.84rem;
-    }
-    .install-step-box strong { color: var(--primary); display: block; margin-bottom: 3px; }
-    .install-warn-file {
-      background: #fef3c7;
-      border: 1px solid #fde68a;
-      color: #92400e;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.81rem;
-      margin-bottom: 12px;
-    }
-
     @media print {
-      header, .role-bar, nav.tabs, .context-banner, .no-print, #toast, .app-footer-note, .modal-backdrop { display: none !important; }
+      header, .update-banner, .role-bar, nav.tabs, .context-banner, .no-print, #toast, .app-footer-note, .modal-backdrop { display: none !important; }
       body, main, .panel { background: #fff; border: none; padding: 0; margin: 0; max-width: 100%; box-shadow: none; }
       .rapor-sheet { border: none; padding: 6mm 9mm; margin: 0; }
       .rekap-ringkas table { font-size: 0.74rem; }
@@ -532,22 +502,31 @@
 </head>
 <body>
 
+<div id="pwaUpdateBanner" class="update-banner no-print">
+  <div>
+    <strong>Pembaruan Aplikasi Tersedia di GitHub:</strong> Versi terbaru sudah siap diterapkan tanpa menghapus data nilai yang tersimpan.
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button type="button" class="btn btn-accent btn-mini" onclick="applyPwaUpdateNow()">Terapkan Pembaruan Sekarang</button>
+    <button type="button" class="btn btn-outline btn-mini" onclick="dismissUpdateBanner()">Nanti</button>
+  </div>
+</div>
+
 <header>
   <div>
     <h1 id="appHeaderTitle">Rapor Digital Offline — Satuan Pendidikan</h1>
     <small id="headerSubtitle">Mode Guru Mapel • Kelas XI (Fase F) • TP 2026/2027 (Ganjil)</small>
   </div>
   <div class="header-actions">
-    <span class="badge-offline">● Sinkronisasi Otomatis Guru Mapel ↔ Wali Kelas</span>
+    <span class="badge-offline" id="netStatusBadge">● PWA Aktif • Auto-Sync GitHub</span>
     <span class="save-status" id="lastSavedLabel">Siap</span>
+    <button type="button" id="btnInstallPwa" class="btn btn-header" style="display:none;" onclick="installPwaApp()">⬇ Instal Aplikasi</button>
+    <button type="button" class="btn btn-header" onclick="refreshAppKeepData()" title="Simpan data lalu cek & muat ulang versi terbaru dari GitHub">↻ Refresh & Cek Update</button>
     <button type="button" class="btn btn-header" onclick="exportJSON()">Cadangkan Proyek (.JSON)</button>
     <label class="btn btn-header" style="cursor:pointer;">
       Pulihkan (.JSON)
       <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
     </label>
-    <button type="button" id="btnInstallApp" class="btn-install-app" onclick="handleInstallAppClick()" title="Instal sebagai aplikasi di HP (Android/iOS) atau Desktop">
-      📲 Instal Aplikasi
-    </button>
     <button type="button" class="dev-trigger-btn" onclick="openDevModal()" title="Informasi Pengembang & Kontak Bantuan">
       ⓘ Info Pengembang
     </button>
@@ -731,10 +710,10 @@
 
   <!-- TAB 3: INPUT & REKAP NILAI -->
   <section id="tab-nilai" class="panel">
-    <h2 id="judulTabNilai">Input Grid Nilai Pengetahuan, Keterampilan, Sikap & Kehadiran</h2>
+    <h2 id="judulTabNilai">Input Grid Nilai Pengetahuan, Keterampilan, Sikap, Ekstrakurikuler & Kehadiran</h2>
     <div class="toolbar" id="toolbarWaliQuickImport" style="display:none; background:#f0fdf4; padding:10px 14px; border-radius:8px; border:1px solid #bbf7d0; justify-content:space-between;">
       <span style="font-size:0.84rem; color:#14532d;">
-        <strong>Mode Efisien Wali Kelas:</strong> Nilai per mata pelajaran terisi otomatis saat Anda mengimpor file dari Guru Mapel. Wali kelas cukup fokus mengisi <strong>Sikap, Kehadiran, & Catatan Wali Kelas</strong> (atau mengoreksi nilai jika perlu).
+        <strong>Mode Efisien Wali Kelas:</strong> Nilai per mata pelajaran terisi otomatis saat Anda mengimpor file dari Guru Mapel. Wali kelas cukup fokus mengisi <strong>Sikap, Ekstrakurikuler, Kehadiran, & Catatan Wali Kelas</strong> (atau mengoreksi nilai jika perlu).
       </span>
       <label class="btn btn-accent btn-mini" style="cursor:pointer;">
         + Impor File Mapel (.JSON)
@@ -750,6 +729,7 @@
     <div class="sub-tabs" id="gridFilterBar">
       <button type="button" class="sub-tab-btn active" data-filter="all">Tampilkan Semua</button>
       <button type="button" class="sub-tab-btn" data-filter="sikap" id="btnFilterSikap">Sikap (Spiritual & Sosial)</button>
+      <button type="button" class="sub-tab-btn" data-filter="ekskul" id="btnFilterEkskul">Ekstrakurikuler</button>
       <button type="button" class="sub-tab-btn" data-filter="kehadiran" id="btnFilterKehadiran">Kehadiran & Catatan</button>
       <button type="button" class="sub-tab-btn" data-filter="akademik" id="btnFilterAkademik">Nilai Pengetahuan</button>
       <button type="button" class="sub-tab-btn" data-filter="keterampilan" id="btnFilterKeterampilan">Nilai Keterampilan</button>
@@ -762,6 +742,14 @@
           <button type="button" class="btn btn-accent btn-mini" onclick="autoFillAllCatatanSikap()">Buat Otomatis Semua Deskripsi Sikap</button>
         </div>
         <div class="table-wrap"><table id="gridSikapTable"></table></div>
+      </div>
+
+      <div id="containerGridEkskul" class="section-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h3 class="sub" id="subTitleEkskul" style="margin:0;">Kegiatan Ekstrakurikuler Siswa</h3>
+          <span style="font-size:0.8rem; color:var(--muted);">Tambahkan kegiatan ekstrakurikuler yang diikuti masing-masing peserta didik beserta predikat dan keterangannya.</span>
+        </div>
+        <div class="table-wrap"><table id="gridEkskulTable"></table></div>
       </div>
 
       <div id="containerGridKehadiran" class="section-card">
@@ -848,9 +836,8 @@
   </section>
 </main>
 
-
 <footer class="app-footer-note no-print">
-  <span>Aplikasi Pengolah Nilai Rapor Digital Offline • Data tersimpan otomatis di perangkat Anda.</span>
+  <span>Aplikasi Pengolah Nilai Rapor Digital PWA Offline • Data tersimpan otomatis di perangkat Anda.</span>
   <button type="button" class="dev-link-subtle" onclick="openDevModal()">Tentang Pengembang & Kirim Masukan</button>
 </footer>
 
@@ -884,43 +871,13 @@
   </div>
 </div>
 
-<!-- MODAL PANDUAN & STATUS INSTALASI APLIKASI (PWA) -->
-<div id="installModalBackdrop" class="modal-backdrop no-print" onclick="if(event.target === this) closeInstallModal()">
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" style="max-width:500px;">
-    <div class="modal-header">
-      <h3 id="installModalTitle">Instal Rapor Digital ke Perangkat</h3>
-      <button type="button" class="modal-close" onclick="closeInstallModal()" aria-label="Tutup">&times;</button>
-    </div>
-    <div id="fileProtocolWarning" class="install-warn-file" style="display:none;">
-      <strong>Perhatian Mode File Lokal (file://):</strong> Anda sedang membuka file ini langsung dari pengelola file. Agar tombol instalasi muncul otomatis di Android, iOS, dan Desktop, buka aplikasi ini melalui tautan server/hosting <strong>HTTPS</strong> (misalnya GitHub Pages, Vercel, Netlify, atau server lokal sekolah).
-    </div>
-    <p style="font-size:0.84rem; color:#334155; margin-top:0; margin-bottom:12px;">
-      Setelah diinstal, ikon <strong>Rapor Digital</strong> akan muncul di layar utama HP atau menu aplikasi Desktop dan berjalan penuh tanpa bilah alamat browser.
-    </p>
-    <div class="install-step-box">
-      <strong>1. Android (Chrome / Edge / Samsung Internet)</strong>
-      Ketuk tombol <strong>Instal Sekarang</strong> di bawah (jika tersedia), atau ketuk ikon menu <strong>⋮ (titik tiga)</strong> di pojok kanan atas browser → pilih <strong>Instal aplikasi</strong> / <strong>Tambahkan ke layar utama</strong>.
-    </div>
-    <div class="install-step-box">
-      <strong>2. iPhone &amp; iPad / iOS (Safari)</strong>
-      Ketuk tombol <strong>Bagikan (ikon kotak dengan panah ke atas)</strong> di bilah bawah Safari → gulir ke bawah dan pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong> → ketuk <strong>Tambah</strong>.
-    </div>
-    <div class="install-step-box">
-      <strong>3. Desktop Windows / Mac / Linux (Chrome / Edge)</strong>
-      Klik ikon <strong>Instal (komputer dengan panah bawah)</strong> di sisi kanan bilah alamat browser, atau buka menu browser → <strong>Simpan dan bagikan → Instal Rapor Digital</strong>.
-    </div>
-    <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:14px;">
-      <button type="button" id="btnPromptInstallInModal" class="btn btn-accent btn-mini" style="display:none;" onclick="triggerDeferredInstall()">Instal Sekarang</button>
-      <button type="button" class="btn btn-mini" onclick="closeInstallModal()">Tutup</button>
-    </div>
-  </div>
-</div>
-
 <div id="toast">Tersimpan</div>
 
 <script>
-  const STORAGE_KEY = "rapor_digital_v9_stable";
-  const STORAGE_BACKUP_KEY = "rapor_digital_v9_stable_backup";
+  const APP_VERSION = "v10.4-pwa";
+  const STORAGE_KEY = "rapor_digital_v10_4_stable";
+  const STORAGE_BACKUP_KEY = "rapor_digital_v10_4_stable_backup";
+  const LEGACY_KEYS = ["rapor_digital_v9_stable", "rapor_digital_v9_stable_backup"];
   const KET_COMPONENTS = [
     { key: "praktik", label: "Praktik" },
     { key: "produk", label: "Produk" },
@@ -930,6 +887,9 @@
 
   let currentGridFilter = "all";
   let activeTabId = "tab-setup";
+  let deferredInstallPrompt = null;
+  let waitingServiceWorker = null;
+  let swRegistrationRef = null;
 
   function escapeHtml(val) {
     if (val === null || val === undefined) return "";
@@ -972,6 +932,7 @@
           nilai: { tp: { "TP.1": 88, "TP.2": 82, "TP.3": 74 }, sts: 80, sas: 84 },
           keterampilan: { praktik: 86, produk: 0, proyek: 85, portofolio: 0, catatan: "" },
           sikap: { spiritual: "SB", sosial: "B", disiplin: "B", kerjasama: "SB", catatan: "" },
+          ekskul: [{ kegiatan: "Pramuka", predikat: "Sangat Baik", keterangan: "Aktif dalam kegiatan kepramukaan dan baris-berbaris." }],
           deskripsiManual: "",
           kehadiran: { sakit: 0, izin: 1, alpa: 0 },
           catatanWali: ""
@@ -981,6 +942,7 @@
           nilai: { tp: { "TP.1": 92, "TP.2": 89, "TP.3": 85 }, sts: 90, sas: 91 },
           keterampilan: { praktik: 92, produk: 0, proyek: 91, portofolio: 0, catatan: "" },
           sikap: { spiritual: "SB", sosial: "SB", disiplin: "SB", kerjasama: "SB", catatan: "" },
+          ekskul: [{ kegiatan: "Palang Merah Remaja (PMR)", predikat: "Sangat Baik", keterangan: "Terampil dalam pertolongan pertama dan kegiatan sosial sekolah." }],
           deskripsiManual: "",
           kehadiran: { sakit: 0, izin: 0, alpa: 0 },
           catatanWali: ""
@@ -1022,6 +984,7 @@
           keterampilanMapel: {},
           deskripsiWaliManual: {},
           sikap: { spiritual: "SB", sosial: "B", disiplin: "B", kerjasama: "SB", catatan: "" },
+          ekskul: [{ kegiatan: "Pramuka", predikat: "Sangat Baik", keterangan: "Aktif mengikuti latihan rutin dan kegiatan kepramukaan." }],
           kehadiran: { sakit: 0, izin: 1, alpa: 0 },
           catatanWali: ""
         },
@@ -1031,6 +994,7 @@
           keterampilanMapel: {},
           deskripsiWaliManual: {},
           sikap: { spiritual: "SB", sosial: "SB", disiplin: "SB", kerjasama: "SB", catatan: "" },
+          ekskul: [{ kegiatan: "Palang Merah Remaja (PMR)", predikat: "Sangat Baik", keterangan: "Aktif dan bertanggung jawab dalam setiap kegiatan kepalangmerahan." }],
           kehadiran: { sakit: 0, izin: 0, alpa: 0 },
           catatanWali: ""
         }
@@ -1043,6 +1007,17 @@
     mapelData: createDefaultMapelWorkspace(),
     waliData: createDefaultWaliWorkspace()
   };
+
+  function normalizeEkskulList(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(function (item) {
+      return {
+        kegiatan: (item && item.kegiatan) || "",
+        predikat: (item && item.predikat) || "Baik",
+        keterangan: (item && item.keterangan) || ""
+      };
+    });
+  }
 
   function mergeRootState(parsed) {
     const defMapel = createDefaultMapelWorkspace();
@@ -1062,7 +1037,11 @@
           ? pMapel.komponenKeterampilanAktif
           : defMapel.komponenKeterampilanAktif,
         daftarTP: Array.isArray(pMapel.daftarTP) ? pMapel.daftarTP : defMapel.daftarTP,
-        siswa: Array.isArray(pMapel.siswa) ? pMapel.siswa : defMapel.siswa
+        siswa: Array.isArray(pMapel.siswa)
+          ? pMapel.siswa.map(function (s) {
+              return { ...s, ekskul: normalizeEkskulList(s.ekskul) };
+            })
+          : defMapel.siswa
       },
       waliData: {
         ...defWali,
@@ -1083,7 +1062,11 @@
               };
             })
           : defWali.daftarMapelWali,
-        siswa: Array.isArray(pWali.siswa) ? pWali.siswa : defWali.siswa
+        siswa: Array.isArray(pWali.siswa)
+          ? pWali.siswa.map(function (s) {
+              return { ...s, ekskul: normalizeEkskulList(s.ekskul) };
+            })
+          : defWali.siswa
       }
     };
   }
@@ -1098,6 +1081,10 @@
       if (rawPrimary) return mergeRootState(JSON.parse(rawPrimary));
       const rawBackup = localStorage.getItem(STORAGE_BACKUP_KEY);
       if (rawBackup) return mergeRootState(JSON.parse(rawBackup));
+      for (let i = 0; i < LEGACY_KEYS.length; i++) {
+        const rawLegacy = localStorage.getItem(LEGACY_KEYS[i]);
+        if (rawLegacy) return mergeRootState(JSON.parse(rawLegacy));
+      }
     } catch (err) {
       console.warn("Gagal memuat data:", err);
     }
@@ -1123,8 +1110,7 @@
     }
   }
 
-  function saveState(msg) {
-    persistToStorage();
+  function showToast(msg) {
     const t = document.getElementById("toast");
     if (!t) return;
     t.textContent = msg || "Tersimpan otomatis";
@@ -1132,8 +1118,364 @@
     clearTimeout(window._toastTimer);
     window._toastTimer = setTimeout(function () {
       t.classList.remove("show");
-    }, 2000);
+    }, 2400);
   }
+
+  function saveState(msg) {
+    persistToStorage();
+    showToast(msg || "Tersimpan otomatis");
+  }
+
+  /* =========================================================================
+     FITUR PWA, TOMBOL REFRESH AMAN, & DETEKSI OTOMATIS PERUBAHAN GITHUB
+     ========================================================================= */
+  function createAppIconDataUrl(size) {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return "";
+
+      ctx.fillStyle = "#1e3a5f";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, Math.round(size * 0.2));
+      ctx.fill();
+
+      ctx.fillStyle = "#0f766e";
+      ctx.beginPath();
+      ctx.arc(size * 0.75, size * 0.25, size * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold " + Math.round(size * 0.36) + "px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("RD", size * 0.5, size * 0.53);
+      return canvas.toDataURL("image/png");
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function setupDynamicPwaManifest() {
+    try {
+      const icon192 = createAppIconDataUrl(192);
+      const icon512 = createAppIconDataUrl(512);
+      const appleLink = document.getElementById("pwaAppleIconLink");
+      if (appleLink && icon192) appleLink.href = icon192;
+
+      const startUrl = (window.location.protocol === "http:" || window.location.protocol === "https:")
+        ? (window.location.pathname || "./")
+        : "./";
+
+      const icons = [];
+      if (icon192) icons.push({ src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" });
+      if (icon512) icons.push({ src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" });
+
+      const manifestObj = {
+        name: "Rapor Digital Offline — Satuan Pendidikan",
+        short_name: "Rapor Digital",
+        description: "Aplikasi Rapor Digital Offline & PWA untuk Guru Mata Pelajaran dan Wali Kelas.",
+        start_url: startUrl,
+        scope: "./",
+        display: "standalone",
+        background_color: "#f1f5f9",
+        theme_color: "#1e3a5f",
+        icons: icons
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const linkEl = document.getElementById("pwaManifestLink");
+      if (linkEl) linkEl.href = manifestUrl;
+    } catch (e) {
+      console.warn("Manifest PWA tidak dapat dipasang:", e);
+    }
+  }
+
+  function updateNetworkBadge() {
+    const badge = document.getElementById("netStatusBadge");
+    if (!badge) return;
+    if (navigator.onLine === false) {
+      badge.textContent = "● Mode Offline (Cache Aktif)";
+      badge.classList.add("is-offline");
+    } else {
+      badge.textContent = "● PWA Aktif • Auto-Sync GitHub";
+      badge.classList.remove("is-offline");
+    }
+  }
+
+  function showUpdateBanner(reg) {
+    if (reg && reg.waiting) waitingServiceWorker = reg.waiting;
+    const banner = document.getElementById("pwaUpdateBanner");
+    if (banner) banner.classList.add("show");
+  }
+
+  function dismissUpdateBanner() {
+    const banner = document.getElementById("pwaUpdateBanner");
+    if (banner) banner.classList.remove("show");
+  }
+
+  function saveAllDataSafelyBeforeReload() {
+    try {
+      if (typeof syncIdentitasFromInputs === "function") {
+        syncIdentitasFromInputs(false);
+      }
+      if (typeof persistToStorage === "function") {
+        persistToStorage();
+      }
+    } catch (e) {
+      console.warn("Gagal menyimpan data sebelum reload:", e);
+    }
+  }
+
+  function applyPwaUpdateNow() {
+    saveAllDataSafelyBeforeReload();
+    if (waitingServiceWorker) {
+      waitingServiceWorker.postMessage({ type: "SKIP_WAITING" });
+      showToast("Menerapkan pembaruan aplikasi...");
+      setTimeout(function () {
+        forceReloadFreshFromGitHub();
+      }, 350);
+    } else {
+      forceReloadFreshFromGitHub();
+    }
+  }
+
+  function forceReloadFreshFromGitHub() {
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("_v", Date.now());
+      window.location.replace(url.toString());
+    } else {
+      window.location.reload();
+    }
+  }
+
+  /* Tombol Refresh di header: simpan data dulu lalu cek & ambil versi terbaru dari GitHub */
+  async function refreshAppKeepData() {
+    saveAllDataSafelyBeforeReload();
+    showToast("Menyimpan data & memeriksa pembaruan di GitHub...");
+
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+      window.location.reload();
+      return;
+    }
+
+    if (navigator.onLine === false) {
+      showToast("Sedang offline — memuat ulang dari cache lokal...");
+      setTimeout(function () { window.location.reload(); }, 400);
+      return;
+    }
+
+    try {
+      if (swRegistrationRef && typeof swRegistrationRef.update === "function") {
+        await swRegistrationRef.update();
+      }
+      if (window.caches && typeof window.caches.keys === "function") {
+        const keys = await window.caches.keys();
+        await Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+      }
+    } catch (e) {
+      console.warn("Pemeriksaan pembaruan SW/cache:", e);
+    }
+
+    forceReloadFreshFromGitHub();
+  }
+
+  /* Deteksi otomatis perubahan file di GitHub (saat online, fokus kembali ke tab, atau berkala) */
+  let lastKnownGitHubSignature = null;
+  async function checkGitHubRemoteUpdateSilent() {
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+    if (navigator.onLine === false) return;
+
+    try {
+      if (swRegistrationRef && typeof swRegistrationRef.update === "function") {
+        await swRegistrationRef.update();
+      }
+      const probeUrl = new URL(window.location.href);
+      probeUrl.searchParams.set("_check", Date.now());
+
+      const resp = await fetch(probeUrl.toString(), {
+        method: "GET",
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" }
+      });
+      if (!resp || !resp.ok) return;
+
+      const etag = resp.headers.get("etag") || "";
+      const lastMod = resp.headers.get("last-modified") || "";
+      const bodyText = await resp.text();
+      const signature = etag + "|" + lastMod + "|" + bodyText.length + "|" + bodyText.slice(0, 180) + "|" + bodyText.slice(-180);
+
+      if (lastKnownGitHubSignature === null) {
+        lastKnownGitHubSignature = signature;
+      } else if (signature !== lastKnownGitHubSignature) {
+        lastKnownGitHubSignature = signature;
+        showUpdateBanner(swRegistrationRef);
+        showToast("Pembaruan baru terdeteksi di GitHub!");
+      }
+    } catch (e) {
+      // Abaikan kegagalan jaringan sesaat agar tidak mengganggu pengguna
+    }
+  }
+
+  function registerServiceWorkerPWA() {
+    if (!("serviceWorker" in navigator)) return;
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+
+    const swCode = `
+      const CACHE_NAME = 'rapor-digital-github-auto-v1';
+      const APP_SHELL = [self.location.pathname || './'];
+
+      self.addEventListener('install', (event) => {
+        event.waitUntil(
+          caches.open(CACHE_NAME).then((cache) => {
+            return Promise.all(
+              APP_SHELL.map((url) => fetch(new Request(url, { cache: 'reload' }))
+                .then((res) => res.ok ? cache.put(url, res) : null)
+                .catch(() => null))
+            );
+          }).then(() => self.skipWaiting())
+        );
+      });
+
+      self.addEventListener('activate', (event) => {
+        event.waitUntil(
+          caches.keys().then((keys) => Promise.all(
+            keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+          )).then(() => self.clients.claim())
+        );
+      });
+
+      self.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'SKIP_WAITING') {
+          self.skipWaiting();
+        }
+      });
+
+      self.addEventListener('fetch', (event) => {
+        if (event.request.method !== 'GET') return;
+        const reqUrl = new URL(event.request.url);
+        if (reqUrl.origin !== self.location.origin) return;
+
+        // Strategi Network-First: selalu utamakan versi terbaru dari GitHub saat online, fallback ke cache saat offline
+        event.respondWith(
+          fetch(event.request)
+            .then((networkRes) => {
+              if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
+                const cloneRes = networkRes.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloneRes));
+              }
+              return networkRes;
+            })
+            .catch(() => {
+              return caches.match(event.request).then((cachedRes) => {
+                return cachedRes || caches.match(self.location.pathname || './');
+              });
+            })
+        );
+      });
+    `;
+
+    try {
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(swBlob);
+
+      navigator.serviceWorker.register(swUrl, { scope: "./" }).then(function (reg) {
+        swRegistrationRef = reg;
+        if (reg.waiting) {
+          showUpdateBanner(reg);
+        }
+        reg.addEventListener("updatefound", function () {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener("statechange", function () {
+            if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+              waitingServiceWorker = newWorker;
+              showUpdateBanner(reg);
+            }
+          });
+        });
+      }).catch(function (err) {
+        console.warn("Registrasi Service Worker gagal:", err);
+      });
+
+      let refreshingPage = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (refreshingPage) return;
+        refreshingPage = true;
+        saveAllDataSafelyBeforeReload();
+      });
+    } catch (e) {
+      console.warn("Error membuat Service Worker:", e);
+    }
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById("btnInstallPwa");
+    if (btn) btn.style.display = "inline-flex";
+  });
+
+  function installPwaApp() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(function (choiceResult) {
+      if (choiceResult && choiceResult.outcome === "accepted") {
+        showToast("Aplikasi Rapor Digital mulai diinstal ke perangkat");
+      }
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("btnInstallPwa");
+      if (btn) btn.style.display = "none";
+    });
+  }
+
+  window.addEventListener("appinstalled", function () {
+    const btn = document.getElementById("btnInstallPwa");
+    if (btn) btn.style.display = "none";
+    showToast("Aplikasi berhasil terpasang sebagai PWA");
+  });
+
+  window.addEventListener("online", function () {
+    updateNetworkBadge();
+    showToast("Koneksi kembali online — memeriksa pembaruan GitHub...");
+    checkGitHubRemoteUpdateSilent();
+  });
+
+  window.addEventListener("offline", function () {
+    updateNetworkBadge();
+    showToast("Mode offline aktif — data & aplikasi tetap berjalan");
+  });
+
+  function openDevModal() {
+    const el = document.getElementById("devModalBackdrop");
+    if (el) el.classList.add("open");
+  }
+
+  function closeDevModal() {
+    const el = document.getElementById("devModalBackdrop");
+    if (el) el.classList.remove("open");
+  }
+
+  function copyDevEmail() {
+    const email = "wdmrdhyh@gmail.com";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).then(function() {
+        showToast("Email disalin: " + email);
+      }).catch(function() {
+        showToast("Email pengembang: " + email);
+      });
+    } else {
+      showToast("Email pengembang: " + email);
+    }
+  }
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") closeDevModal();
+  });
 
   window.addEventListener("beforeunload", function () {
     syncIdentitasFromInputs(false);
@@ -1144,6 +1486,9 @@
     if (document.visibilityState === "hidden") {
       syncIdentitasFromInputs(false);
       persistToStorage();
+    } else if (document.visibilityState === "visible") {
+      updateNetworkBadge();
+      checkGitHubRemoteUpdateSilent();
     }
   });
 
@@ -1151,10 +1496,7 @@
     syncIdentitasFromInputs(false);
     rootState.activeRole = role;
     saveState(role === "mapel" ? "Beralih ke Mode Guru Mata Pelajaran" : "Beralih ke Mode Wali Kelas");
-  
-
-
-  applyRoleUI();
+    applyRoleUI();
     renderAll();
   }
 
@@ -1172,6 +1514,7 @@
     document.getElementById("containerGridAkademik").style.display = (showAll || currentGridFilter === "akademik") ? "block" : "none";
     document.getElementById("containerGridKeterampilan").style.display = (showAll || currentGridFilter === "keterampilan") ? "block" : "none";
     document.getElementById("containerGridSikap").style.display = (showAll || currentGridFilter === "sikap") ? "block" : "none";
+    document.getElementById("containerGridEkskul").style.display = (showAll || currentGridFilter === "ekskul") ? "block" : "none";
     document.getElementById("containerGridKehadiran").style.display = (showAll || currentGridFilter === "kehadiran") ? "block" : "none";
   }
 
@@ -1188,7 +1531,7 @@
       : "Mode Wali Kelas: impor file .JSON dari para Guru Mapel agar nilai & deskripsi terisi otomatis tanpa mengetik ulang.";
 
     document.getElementById("navBtn2").textContent = isMapel ? "2. Siswa & TP Mapel" : "2. Impor Mapel & Siswa";
-    document.getElementById("navBtn3").textContent = isMapel ? "3. Input Nilai (Grid)" : "3. Sikap, Absen & Rekap Nilai";
+    document.getElementById("navBtn3").textContent = isMapel ? "3. Input Nilai (Grid)" : "3. Sikap, Ekskul, Absen & Rekap";
 
     document.getElementById("fieldMataPelajaran").style.display = isMapel ? "flex" : "none";
     document.getElementById("fieldNamaGuru").style.display = isMapel ? "flex" : "none";
@@ -1212,12 +1555,13 @@
     const secAk = document.getElementById("containerGridAkademik");
     const secKet = document.getElementById("containerGridKeterampilan");
     const secSikap = document.getElementById("containerGridSikap");
+    const secEkskul = document.getElementById("containerGridEkskul");
     const secHadir = document.getElementById("containerGridKehadiran");
 
     if (isMapel) {
-      container.append(secAk, secKet, secSikap, secHadir);
+      container.append(secAk, secKet, secSikap, secEkskul, secHadir);
     } else {
-      container.append(secSikap, secHadir, secAk, secKet);
+      container.append(secSikap, secEkskul, secHadir, secAk, secKet);
     }
   }
 
@@ -1244,7 +1588,6 @@
     renderAll();
   }
 
-  /* EVENT DELEGATION UNTUK NAVIGASI TAB & FILTER GRID AGAR SELALU RESPONSIF */
   document.getElementById("mainNavTabs").addEventListener("click", function (e) {
     const btn = e.target.closest("button[data-tab]");
     if (!btn) return;
@@ -1317,6 +1660,64 @@
     });
     if (!scores.length) return null;
     return Math.round(scores.reduce(function (a, b) { return a + b; }, 0) / scores.length);
+  }
+
+  /* HITUNG REKAP KETERAMPILAN KESELURUHAN (NON-MAPEL) UNTUK MODE WALI KELAS */
+  function hitungRekapKeterampilanKeseluruhanWali(siswa) {
+    const data = rootState.waliData;
+    const komponenTerukur = new Set();
+    const catatanMapel = [];
+    const skorMapel = [];
+
+    (data.daftarMapelWali || []).forEach(function (m) {
+      const aktif = m.komponen || [];
+      if (aktif.length === 0) return;
+      const ketEntry = siswa.keterampilanMapel && siswa.keterampilanMapel[m.kode];
+      const val = hitungNAKeterampilanWaliMapel(siswa, m);
+      if (ketEntry && val !== null) {
+        aktif.forEach(function (k) {
+          const found = KET_COMPONENTS.find(function (c) { return c.key === k; });
+          komponenTerukur.add((found ? found.label : k).toLowerCase());
+        });
+        skorMapel.push(val);
+        if (ketEntry.catatan && ketEntry.catatan.trim()) {
+          catatanMapel.push(m.nama + ": " + ketEntry.catatan.trim());
+        }
+      }
+    });
+
+    if (skorMapel.length === 0) {
+      return {
+        nilai: null,
+        predikat: { huruf: "-", label: "Belum Dinilai" },
+        deskripsi: "Penilaian keterampilan belum diimpor dari guru mata pelajaran."
+      };
+    }
+
+    const rata = Math.round(skorMapel.reduce(function (a, b) { return a + b; }, 0) / skorMapel.length);
+    const pred = getPredikat(rata);
+    const daftarAspek = Array.from(komponenTerukur).join(", ");
+    let deskripsiUmum = "";
+
+    if (pred.huruf === "A") {
+      deskripsiUmum = "Menunjukkan keterampilan yang sangat baik dan cermat dalam melaksanakan kegiatan " + daftarAspek + " lintas mata pelajaran.";
+    } else if (pred.huruf === "B") {
+      deskripsiUmum = "Menunjukkan keterampilan yang baik dan mampu menyelesaikan tugas " + daftarAspek + " sesuai prosedur pembelajaran.";
+    } else if (pred.huruf === "C") {
+      deskripsiUmum = "Cukup terampil dalam kegiatan " + daftarAspek + ", perlu meningkatkan ketelitian dan kemandirian.";
+    } else {
+      deskripsiUmum = "Memerlukan bimbingan lebih intensif dalam melaksanakan kegiatan " + daftarAspek + ".";
+    }
+
+    if (catatanMapel.length > 0 && catatanMapel.length <= 3) {
+      deskripsiUmum += " (" + catatanMapel.join("; ") + ")";
+    }
+
+    return {
+      nilai: rata,
+      predikat: pred,
+      deskripsi: deskripsiUmum
+    };
   }
 
   function formatKomponenLabel(keys) {
@@ -1554,6 +1955,33 @@
     renderGridNilai();
   }
 
+  /* EKSTRAKURIKULER CRUD PER SISWA */
+  function addEkskulSiswa(siswaId) {
+    const s = ws().siswa.find(function (x) { return x.id === siswaId; });
+    if (!s) return;
+    s.ekskul = normalizeEkskulList(s.ekskul);
+    s.ekskul.push({ kegiatan: "", predikat: "Sangat Baik", keterangan: "" });
+    saveState("Baris ekstrakurikuler ditambahkan untuk " + s.nama);
+    renderGridNilai();
+  }
+
+  function removeEkskulSiswa(siswaId, idx) {
+    const s = ws().siswa.find(function (x) { return x.id === siswaId; });
+    if (!s || !Array.isArray(s.ekskul)) return;
+    s.ekskul.splice(idx, 1);
+    saveState("Baris ekstrakurikuler dihapus");
+    renderGridNilai();
+  }
+
+  function updateEkskulSiswa(siswaId, idx, field, val) {
+    const s = ws().siswa.find(function (x) { return x.id === siswaId; });
+    if (!s) return;
+    s.ekskul = normalizeEkskulList(s.ekskul);
+    if (!s.ekskul[idx]) s.ekskul[idx] = { kegiatan: "", predikat: "Baik", keterangan: "" };
+    s.ekskul[idx][field] = val;
+    saveState("Data ekstrakurikuler disimpan");
+  }
+
   /* IDENTITAS & SINKRONISASI DINAMIS */
   function loadSetupInputs() {
     const data = ws();
@@ -1584,7 +2012,7 @@
     });
   }
 
-  function syncIdentitasFromInputs(showToast) {
+  function syncIdentitasFromInputs(showToastFlag) {
     const data = ws();
     const isMapel = rootState.activeRole === "mapel";
     const commonKeys = ["jenjang", "namaSekolah", "npsn", "alamatSekolah", "tahunPelajaran", "semester", "kelas", "namaKepsek", "nipKepsek", "tanggalRapor"];
@@ -1608,7 +2036,7 @@
 
     syncIdentityEverywhere();
     persistToStorage();
-    if (showToast) saveState("Identitas tersimpan & tersinkron");
+    if (showToastFlag) saveState("Identitas tersimpan & tersinkron");
   }
 
   function handleIdentitasInput() {
@@ -1679,23 +2107,27 @@
 
     document.getElementById("judulTabNilai").textContent = isMapel
       ? "Input Grid Nilai " + (id.mataPelajaran || "Mapel") + " — " + jenjangTxt + (id.kelas || "")
-      : "Input Sikap, Kehadiran & Rekap Nilai Otomatis — " + jenjangTxt + (id.kelas || "");
+      : "Input Sikap, Ekstrakurikuler, Kehadiran & Rekap Nilai — " + jenjangTxt + (id.kelas || "");
 
     document.getElementById("subTitleSikap").textContent = isMapel
       ? "C. Grid Penilaian Sikap Siswa (" + (id.mataPelajaran || "Mapel") + ")"
       : "1. Penilaian Sikap Kelas (Tugas Utama Wali Kelas)";
 
+    document.getElementById("subTitleEkskul").textContent = isMapel
+      ? "D. Kegiatan Ekstrakurikuler Siswa"
+      : "2. Kegiatan Ekstrakurikuler Kelas";
+
     document.getElementById("subTitleKehadiran").textContent = isMapel
-      ? "D. Grid Kehadiran & Catatan Guru " + (id.mataPelajaran || "Mapel")
-      : "2. Rekapitulasi Kehadiran & Catatan Wali Kelas";
+      ? "E. Grid Kehadiran & Catatan Guru " + (id.mataPelajaran || "Mapel")
+      : "3. Rekapitulasi Kehadiran & Catatan Wali Kelas";
 
     document.getElementById("subTitleAkademik").textContent = isMapel
       ? "A. Grid Nilai Pengetahuan " + (id.mataPelajaran || "Mapel") + " (TP, STS, SAS)"
-      : "3. Rekap Nilai Akhir Pengetahuan (Otomatis dari Impor Guru Mapel)";
+      : "4. Rekap Nilai Akhir Pengetahuan (Otomatis dari Impor Guru Mapel)";
 
     document.getElementById("subTitleKeterampilan").textContent = isMapel
       ? "B. Grid Nilai Keterampilan " + (id.mataPelajaran || "Mapel") + " (" + formatKomponenLabel(data.komponenKeterampilanAktif) + ")"
-      : "4. Rekap Nilai Keterampilan per Mapel (Otomatis dari Impor Guru Mapel)";
+      : "5. Rekap Nilai Keterampilan per Mapel (Otomatis dari Impor Guru Mapel)";
 
     document.getElementById("judulTabDeskripsi").textContent = isMapel
       ? "Deskripsi Capaian " + (id.mataPelajaran || "Mapel") + " — " + jenjangTxt + (id.kelas || "")
@@ -1867,6 +2299,7 @@
           nilai: { tp: {}, sts: 0, sas: 0 },
           keterampilan: { praktik: 0, produk: 0, proyek: 0, portofolio: 0, catatan: "" },
           sikap: { spiritual: "B", sosial: "B", disiplin: "B", kerjasama: "B", catatan: "" },
+          ekskul: [],
           deskripsiManual: "",
           kehadiran: { sakit: 0, izin: 0, alpa: 0 },
           catatanWali: ""
@@ -1878,6 +2311,7 @@
           keterampilanMapel: {},
           deskripsiWaliManual: {},
           sikap: { spiritual: "B", sosial: "B", disiplin: "B", kerjasama: "B", catatan: "" },
+          ekskul: [],
           kehadiran: { sakit: 0, izin: 0, alpa: 0 },
           catatanWali: ""
         };
@@ -1978,6 +2412,7 @@
           keterampilanMapel: {},
           deskripsiWaliManual: {},
           sikap: { spiritual: "B", sosial: "B", disiplin: "B", kerjasama: "B", catatan: "" },
+          ekskul: [],
           kehadiran: { sakit: 0, izin: 0, alpa: 0 },
           catatanWali: ""
         };
@@ -2325,7 +2760,45 @@
     htmlSikap += '</tbody>';
     document.getElementById("gridSikapTable").innerHTML = htmlSikap;
 
-    // D. GRID KEHADIRAN
+    // D. GRID EKSTRAKURIKULER
+    function opsiPredikatEkskul(val) {
+      const opts = ["Sangat Baik", "Baik", "Cukup", "Kurang"];
+      return opts.map(function (opt) {
+        return '<option value="' + opt + '" ' + (val === opt ? "selected" : "") + '>' + opt + '</option>';
+      }).join("");
+    }
+
+    let htmlEkskul = '<thead><tr>' +
+      '<th style="width:45px;">No</th>' +
+      '<th style="width:22%;">Nama Peserta Didik</th>' +
+      '<th>Daftar Kegiatan Ekstrakurikuler, Predikat & Keterangan</th>' +
+      '<th style="width:120px; text-align:center;">Aksi</th>' +
+    '</tr></thead><tbody>';
+
+    filtered.forEach(function (s, idx) {
+      s.ekskul = normalizeEkskulList(s.ekskul);
+      const listHtml = s.ekskul.length === 0
+        ? '<span style="color:var(--muted); font-size:0.82rem;">Belum ada kegiatan ekstrakurikuler yang ditambahkan.</span>'
+        : s.ekskul.map(function (item, eIdx) {
+            return '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">' +
+              '<input type="text" style="width:185px; min-width:140px;" placeholder="Nama Ekskul (mis. Pramuka)" value="' + escapeHtml(item.kegiatan) + '" onchange="updateEkskulSiswa(\'' + s.id + '\', ' + eIdx + ', \'kegiatan\', this.value)" />' +
+              '<select style="width:125px;" onchange="updateEkskulSiswa(\'' + s.id + '\', ' + eIdx + ', \'predikat\', this.value)">' + opsiPredikatEkskul(item.predikat) + '</select>' +
+              '<input type="text" style="flex:1; min-width:180px;" placeholder="Keterangan capaian kegiatan..." value="' + escapeHtml(item.keterangan) + '" onchange="updateEkskulSiswa(\'' + s.id + '\', ' + eIdx + ', \'keterangan\', this.value)" />' +
+              '<button type="button" class="btn btn-danger btn-mini" onclick="removeEkskulSiswa(\'' + s.id + '\', ' + eIdx + ')" title="Hapus kegiatan">✕</button>' +
+            '</div>';
+          }).join("");
+
+      htmlEkskul += '<tr>' +
+        '<td>' + (idx + 1) + '</td>' +
+        '<td><strong>' + escapeHtml(s.nama) + '</strong></td>' +
+        '<td>' + listHtml + '</td>' +
+        '<td style="text-align:center;"><button type="button" class="btn btn-outline btn-mini" onclick="addEkskulSiswa(\'' + s.id + '\')">+ Ekskul</button></td>' +
+      '</tr>';
+    });
+    htmlEkskul += '</tbody>';
+    document.getElementById("gridEkskulTable").innerHTML = htmlEkskul;
+
+    // E. GRID KEHADIRAN
     let htmlHadir = '<thead><tr>' +
       '<th style="width:45px;">No</th>' +
       '<th>Nama Peserta Didik</th>' +
@@ -2575,6 +3048,23 @@
     renderDeskripsi();
   }
 
+  function renderTabelEkskulCetak(ekskulList) {
+    const validItems = normalizeEkskulList(ekskulList).filter(function (item) {
+      return (item.kegiatan || "").trim() !== "";
+    });
+    if (validItems.length === 0) {
+      return '<tr><td style="text-align:center;">1</td><td>-</td><td style="text-align:center;">-</td><td>-</td></tr>';
+    }
+    return validItems.map(function (item, idx) {
+      return '<tr>' +
+        '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+        '<td>' + escapeHtml(item.kegiatan) + '</td>' +
+        '<td style="text-align:center; font-weight:700;">' + escapeHtml(item.predikat || "-") + '</td>' +
+        '<td>' + escapeHtml(item.keterangan || "-") + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
   /* CETAK */
   function renderCetak() {
     const data = ws();
@@ -2696,6 +3186,7 @@
       const kh = s.kehadiran || { sakit: 0, izin: 0, alpa: 0 };
       const cetakSikap = (sk.catatan && sk.catatan.trim()) ? sk.catatan : buildAutoCatatanSikap(sk);
       const cetakPembinaan = (s.catatanWali && s.catatanWali.trim()) ? s.catatanWali : buildAutoCatatanPembinaan(s);
+      const rowsEkskul = renderTabelEkskulCetak(s.ekskul);
 
       if (rootState.activeRole === "mapel") {
         const na = hitungNA(s);
@@ -2713,33 +3204,36 @@
           : '<tr><td><strong>Keterampilan</strong><br/><small style="color:var(--muted);">' + formatKomponenLabel(data.komponenKeterampilanAktif) + '</small></td><td style="text-align:center; font-weight:700; font-size:1rem;">' + naKet + '</td><td style="text-align:center; font-weight:700;">' + predKet.huruf + ' (' + predKet.label + ')</td><td style="line-height:1.45;">' + escapeHtml(cetakKetNote) + '</td></tr>';
 
         return '<div class="rapor-sheet">' +
-          '<div class="rapor-title"><h3>Laporan Capaian Hasil Belajar Mata Pelajaran</h3><div>' + jenjangInfo + escapeHtml(id.namaSekolah) + '</div></div>' +
+          '<div class="rapor-title"><h3>LAPORAN HASIL BELAJAR</h3></div>' +
           '<table class="rapor-meta">' +
-            '<tr><td style="width:18%;">Nama Peserta Didik</td><td style="width:34%;">: <strong>' + escapeHtml(s.nama) + '</strong></td><td style="width:18%;">Kelas / Fase</td><td style="width:30%;">: ' + escapeHtml(id.kelas) + '</td></tr>' +
+            '<tr><td style="width:19%;">Nama Peserta Didik</td><td style="width:33%;">: <strong>' + escapeHtml(s.nama) + '</strong></td><td style="width:18%;">Kelas / Fase</td><td style="width:30%;">: ' + escapeHtml(id.kelas) + '</td></tr>' +
             '<tr><td>NIS / NISN</td><td>: ' + escapeHtml(s.nisn) + '</td><td>Semester</td><td>: ' + escapeHtml(id.semester) + '</td></tr>' +
-            '<tr><td>Mata Pelajaran</td><td>: <strong>' + escapeHtml(id.mataPelajaran) + '</strong></td><td>Tahun Pelajaran</td><td>: ' + escapeHtml(id.tahunPelajaran) + '</td></tr>' +
+            '<tr><td>Nama Sekolah</td><td>: ' + escapeHtml(id.namaSekolah) + '</td><td>Tahun Pelajaran</td><td>: ' + escapeHtml(id.tahunPelajaran) + '</td></tr>' +
+            '<tr><td>Alamat Sekolah</td><td>: ' + escapeHtml(id.alamatSekolah) + '</td><td>Mata Pelajaran</td><td>: <strong>' + escapeHtml(id.mataPelajaran) + '</strong></td></tr>' +
           '</table>' +
-          '<div class="section-label">A. Capaian Pengetahuan & Keterampilan</div>' +
+          '<div class="section-label">A. Penilaian Pengetahuan &amp; Keterampilan</div>' +
           '<table><thead><tr><th style="width:22%;">Aspek Penilaian</th><th style="width:12%; text-align:center;">Nilai Akhir</th><th style="width:16%; text-align:center;">Predikat</th><th>Deskripsi Capaian Kompetensi</th></tr></thead>' +
           '<tbody>' +
             '<tr><td><strong>Pengetahuan</strong></td><td style="text-align:center; font-weight:700; font-size:1rem;">' + na + '</td><td style="text-align:center; font-weight:700;">' + pred.huruf + ' (' + pred.label + ')</td><td style="line-height:1.45;">' + escapeHtml(desk) + '</td></tr>' +
             ketRowHtml +
           '</tbody></table>' +
-          '<div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:14px; margin-top:12px;">' +
-            '<div><div class="section-label">B. Penilaian Sikap</div>' +
-              '<table><thead><tr><th>Aspek Sikap</th><th style="text-align:center;">Predikat</th></tr></thead><tbody>' +
-                '<tr><td>Sikap Spiritual</td><td style="text-align:center; font-weight:700;">' + escapeHtml(sk.spiritual) + ' (' + labelSikap(sk.spiritual) + ')</td></tr>' +
-                '<tr><td>Sikap Sosial</td><td style="text-align:center; font-weight:700;">' + escapeHtml(sk.sosial) + ' (' + labelSikap(sk.sosial) + ')</td></tr>' +
-                '<tr><td>Kedisiplinan & Kerja Sama</td><td style="text-align:center; font-weight:700;">' + escapeHtml(sk.disiplin) + ' / ' + escapeHtml(sk.kerjasama) + '</td></tr>' +
-                '<tr><td colspan="2"><strong>Catatan:</strong> ' + escapeHtml(cetakSikap) + '</td></tr>' +
-              '</tbody></table></div>' +
-            '<div><div class="section-label">C. Kehadiran & Catatan</div>' +
-              '<table><thead><tr><th colspan="2">Ketidakhadiran</th></tr></thead><tbody>' +
-                '<tr><td>Sakit</td><td style="text-align:center;">' + kh.sakit + ' hari</td></tr>' +
+          '<div class="section-label">B. Penilaian Sikap</div>' +
+          '<table><thead><tr><th style="width:26%;">Dimensi Sikap</th><th style="width:18%; text-align:center;">Predikat</th><th>Deskripsi Perkembangan Sikap</th></tr></thead><tbody>' +
+            '<tr><td>Sikap Spiritual</td><td style="text-align:center; font-weight:700;">' + escapeHtml(sk.spiritual) + ' (' + labelSikap(sk.spiritual) + ')</td><td rowspan="2" style="line-height:1.4;">' + escapeHtml(cetakSikap) + '</td></tr>' +
+            '<tr><td>Sikap Sosial (Disiplin: ' + escapeHtml(sk.disiplin) + ', Kerja Sama: ' + escapeHtml(sk.kerjasama) + ')</td><td style="text-align:center; font-weight:700;">' + escapeHtml(sk.sosial) + ' (' + labelSikap(sk.sosial) + ')</td></tr>' +
+          '</tbody></table>' +
+          '<div class="section-label">C. Ekstrakurikuler</div>' +
+          '<table><thead><tr><th style="width:38px; text-align:center;">No</th><th style="width:28%;">Kegiatan Ekstrakurikuler</th><th style="width:16%; text-align:center;">Predikat</th><th>Keterangan</th></tr></thead>' +
+          '<tbody>' + rowsEkskul + '</tbody></table>' +
+          '<div style="display:grid; grid-template-columns: 1fr 1.6fr; gap:14px; margin-top:12px;">' +
+            '<div><div class="section-label" style="margin-top:0;">D. Ketidakhadiran</div>' +
+              '<table><tbody>' +
+                '<tr><td style="width:65%;">Sakit</td><td style="text-align:center;">' + kh.sakit + ' hari</td></tr>' +
                 '<tr><td>Izin</td><td style="text-align:center;">' + kh.izin + ' hari</td></tr>' +
                 '<tr><td>Tanpa Keterangan</td><td style="text-align:center;">' + kh.alpa + ' hari</td></tr>' +
-                '<tr><td colspan="2"><strong>Catatan:</strong> ' + escapeHtml(cetakPembinaan) + '</td></tr>' +
               '</tbody></table></div>' +
+            '<div><div class="section-label" style="margin-top:0;">E. Catatan Guru Mata Pelajaran</div>' +
+              '<table><tbody><tr><td style="vertical-align:top; line-height:1.45; min-height:66px;">' + escapeHtml(cetakPembinaan) + '</td></tr></tbody></table></div>' +
           '</div>' +
           '<div class="ttd-grid">' +
             '<div><p>Mengetahui,<br/>Kepala Sekolah</p><br/><br/><br/><strong>' + escapeHtml(id.namaKepsek || "........................................") + '</strong><br/>NIP. ' + escapeHtml(id.nipKepsek || "-") + '</div>' +
@@ -2764,58 +3258,51 @@
           '</tr>';
         }).join("");
 
-        const rowsKetMapel = data.daftarMapelWali.map(function (m, i) {
-          const aktif = m.komponen || [];
-          const ketEntry = s.keterampilanMapel && s.keterampilanMapel[m.kode];
-          if (aktif.length === 0) {
-            return '<tr><td style="text-align:center;">' + (i + 1) + '</td><td>' + escapeHtml(m.nama) + '</td><td style="text-align:center; color:var(--muted);">-</td><td style="text-align:center; color:var(--muted);">Tidak Ada</td><td style="color:var(--muted);">Tidak ada komponen keterampilan pada mata pelajaran ini.</td></tr>';
-          }
-          if (!ketEntry) {
-            return '<tr><td style="text-align:center;">' + (i + 1) + '</td><td>' + escapeHtml(m.nama) + '</td><td style="text-align:center; color:var(--muted);">-</td><td style="text-align:center; color:var(--muted);">-</td><td style="color:var(--muted);">Data keterampilan belum diimpor.</td></tr>';
-          }
-          const scoreKet = hitungNAKeterampilanWaliMapel(s, m);
-          const predKet = getPredikat(scoreKet);
-          const rincian = aktif.map(function (k) {
-            const found = KET_COMPONENTS.find(function (c) { return c.key === k; });
-            return (found ? found.label : k) + ': ' + Number(ketEntry[k] || 0);
-          }).join(", ");
-          const autoKetNote = buildAutoCatatanKeterampilan(scoreKet, aktif, m.nama);
-          const noteText = (ketEntry.catatan && ketEntry.catatan.trim()) ? ketEntry.catatan : autoKetNote;
-          return '<tr>' +
-            '<td style="text-align:center;">' + (i + 1) + '</td>' +
-            '<td>' + escapeHtml(m.nama) + '</td>' +
-            '<td style="text-align:center; font-weight:700;">' + scoreKet + '</td>' +
-            '<td style="text-align:center; font-weight:700;">' + predKet.huruf + ' (' + predKet.label + ')</td>' +
-            '<td>' + escapeHtml(rincian + ' — ' + noteText) + '</td>' +
-          '</tr>';
-        }).join("");
+        const rekapKetUmum = hitungRekapKeterampilanKeseluruhanWali(s);
+        const ketNilaiTampil = rekapKetUmum.nilai !== null ? rekapKetUmum.nilai : "-";
+        const ketPredTampil = rekapKetUmum.nilai !== null
+          ? rekapKetUmum.predikat.huruf + " (" + rekapKetUmum.predikat.label + ")"
+          : "-";
 
         return '<div class="rapor-sheet">' +
-          '<div class="rapor-title"><h3>Laporan Hasil Belajar Peserta Didik (Rapor)</h3><div>' + jenjangInfo + escapeHtml(id.namaSekolah) + '</div></div>' +
+          '<div class="rapor-title"><h3>LAPORAN HASIL BELAJAR</h3></div>' +
           '<table class="rapor-meta">' +
-            '<tr><td style="width:18%;">Nama Peserta Didik</td><td style="width:34%;">: <strong>' + escapeHtml(s.nama) + '</strong></td><td style="width:18%;">Kelas / Fase</td><td style="width:30%;">: ' + escapeHtml(id.kelas) + '</td></tr>' +
+            '<tr><td style="width:19%;">Nama Peserta Didik</td><td style="width:33%;">: <strong>' + escapeHtml(s.nama) + '</strong></td><td style="width:18%;">Kelas / Fase</td><td style="width:30%;">: ' + escapeHtml(id.kelas) + '</td></tr>' +
             '<tr><td>NIS / NISN</td><td>: ' + escapeHtml(s.nisn) + '</td><td>Semester</td><td>: ' + escapeHtml(id.semester) + '</td></tr>' +
-            '<tr><td>Alamat Sekolah</td><td>: ' + escapeHtml(id.alamatSekolah) + '</td><td>Tahun Pelajaran</td><td>: ' + escapeHtml(id.tahunPelajaran) + '</td></tr>' +
+            '<tr><td>Nama Sekolah</td><td>: ' + escapeHtml(id.namaSekolah) + '</td><td>Tahun Pelajaran</td><td>: ' + escapeHtml(id.tahunPelajaran) + '</td></tr>' +
+            '<tr><td>Alamat Sekolah</td><td colspan="3">: ' + escapeHtml(id.alamatSekolah) + '</td></tr>' +
           '</table>' +
-          '<div class="section-label">A. Penilaian Sikap</div>' +
-          '<table><thead><tr><th style="width:24%;">Dimensi Sikap</th><th style="width:18%; text-align:center;">Predikat</th><th>Deskripsi Perkembangan Sikap</th></tr></thead>' +
+          '<div class="section-label">A. Penilaian Pengetahuan</div>' +
+          '<table><thead><tr><th style="width:38px; text-align:center;">No</th><th style="width:24%;">Mata Pelajaran</th><th style="width:9%; text-align:center;">Nilai</th><th style="width:15%; text-align:center;">Predikat</th><th>Capaian Kompetensi</th></tr></thead>' +
+          '<tbody>' + rowsMapel + '</tbody></table>' +
+          '<div class="section-label">B. Penilaian Keterampilan</div>' +
+          '<table><thead><tr><th style="width:28%;">Aspek Penilaian</th><th style="width:11%; text-align:center;">Nilai</th><th style="width:16%; text-align:center;">Predikat</th><th>Deskripsi Capaian Keterampilan</th></tr></thead>' +
+          '<tbody>' +
+            '<tr>' +
+              '<td><strong>Capaian Keterampilan Umum</strong></td>' +
+              '<td style="text-align:center; font-weight:700;">' + ketNilaiTampil + '</td>' +
+              '<td style="text-align:center; font-weight:700;">' + ketPredTampil + '</td>' +
+              '<td style="line-height:1.4;">' + escapeHtml(rekapKetUmum.deskripsi) + '</td>' +
+            '</tr>' +
+          '</tbody></table>' +
+          '<div class="section-label">C. Penilaian Sikap</div>' +
+          '<table><thead><tr><th style="width:28%;">Dimensi Sikap</th><th style="width:18%; text-align:center;">Predikat</th><th>Deskripsi Perkembangan Sikap</th></tr></thead>' +
           '<tbody>' +
             '<tr><td>Sikap Spiritual</td><td style="text-align:center; font-weight:700;">' + escapeHtml(sk.spiritual) + ' (' + labelSikap(sk.spiritual) + ')</td><td rowspan="2" style="line-height:1.4;">' + escapeHtml(cetakSikap) + '</td></tr>' +
             '<tr><td>Sikap Sosial (Disiplin: ' + escapeHtml(sk.disiplin) + ', Kerja Sama: ' + escapeHtml(sk.kerjasama) + ')</td><td style="text-align:center; font-weight:700;">' + escapeHtml(sk.sosial) + ' (' + labelSikap(sk.sosial) + ')</td></tr>' +
           '</tbody></table>' +
-          '<div class="section-label">B. Pengetahuan & Capaian Kompetensi Mata Pelajaran</div>' +
-          '<table><thead><tr><th style="width:38px; text-align:center;">No</th><th style="width:24%;">Mata Pelajaran</th><th style="width:9%; text-align:center;">Nilai</th><th style="width:15%; text-align:center;">Predikat</th><th>Capaian Kompetensi</th></tr></thead>' +
-          '<tbody>' + rowsMapel + '</tbody></table>' +
-          '<div class="section-label">C. Capaian Keterampilan per Mata Pelajaran</div>' +
-          '<table><thead><tr><th style="width:38px; text-align:center;">No</th><th style="width:24%;">Mata Pelajaran</th><th style="width:9%; text-align:center;">Nilai</th><th style="width:15%; text-align:center;">Predikat</th><th>Komponen & Catatan Keterampilan</th></tr></thead>' +
-          '<tbody>' + rowsKetMapel + '</tbody></table>' +
+          '<div class="section-label">D. Ekstrakurikuler</div>' +
+          '<table><thead><tr><th style="width:38px; text-align:center;">No</th><th style="width:28%;">Kegiatan Ekstrakurikuler</th><th style="width:16%; text-align:center;">Predikat</th><th>Keterangan</th></tr></thead>' +
+          '<tbody>' + rowsEkskul + '</tbody></table>' +
           '<div style="display:grid; grid-template-columns: 1fr 1.6fr; gap:14px; margin-top:12px;">' +
-            '<table><thead><tr><th colspan="2">D. Ketidakhadiran</th></tr></thead><tbody>' +
-              '<tr><td>Sakit</td><td style="text-align:center;">' + kh.sakit + ' hari</td></tr>' +
-              '<tr><td>Izin</td><td style="text-align:center;">' + kh.izin + ' hari</td></tr>' +
-              '<tr><td>Tanpa Keterangan</td><td style="text-align:center;">' + kh.alpa + ' hari</td></tr>' +
-            '</tbody></table>' +
-            '<table><thead><tr><th>E. Catatan Wali Kelas</th></tr></thead><tbody><tr><td style="vertical-align:top; line-height:1.45;">' + escapeHtml(cetakPembinaan) + '</td></tr></tbody></table>' +
+            '<div><div class="section-label" style="margin-top:0;">E. Ketidakhadiran</div>' +
+              '<table><tbody>' +
+                '<tr><td style="width:65%;">Sakit</td><td style="text-align:center;">' + kh.sakit + ' hari</td></tr>' +
+                '<tr><td>Izin</td><td style="text-align:center;">' + kh.izin + ' hari</td></tr>' +
+                '<tr><td>Tanpa Keterangan</td><td style="text-align:center;">' + kh.alpa + ' hari</td></tr>' +
+              '</tbody></table></div>' +
+            '<div><div class="section-label" style="margin-top:0;">F. Catatan Wali Kelas</div>' +
+              '<table><tbody><tr><td style="vertical-align:top; line-height:1.45; min-height:66px;">' + escapeHtml(cetakPembinaan) + '</td></tr></tbody></table></div>' +
           '</div>' +
           '<div class="ttd-grid-3">' +
             '<div><p>Mengetahui,<br/>Orang Tua / Wali</p><br/><br/><br/>........................................</div>' +
@@ -2865,10 +3352,7 @@
       try {
         rootState = mergeRootState(JSON.parse(ev.target.result));
         saveState("Data proyek berhasil dipulihkan");
-      
-
-
-  applyRoleUI();
+        applyRoleUI();
         renderAll();
       } catch (err) {
         alert("Format berkas JSON tidak valid.");
@@ -2887,146 +3371,14 @@
     renderCetak();
   }
 
-
-
-
-
-  /* =========================================================
-     DUKUNGAN INSTALASI APLIKASI LINTAS PERANGKAT (PWA)
-     ========================================================= */
-  let deferredInstallPrompt = null;
-
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    if (!t) return;
-    t.textContent = msg || "Tersimpan otomatis";
-    t.classList.add("show");
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(function () {
-      t.classList.remove("show");
-    }, 2200);
-  }
-
-  function openDevModal() {
-    const el = document.getElementById("devModalBackdrop");
-    if (el) el.classList.add("open");
-  }
-
-  function closeDevModal() {
-    const el = document.getElementById("devModalBackdrop");
-    if (el) el.classList.remove("open");
-  }
-
-  function copyDevEmail() {
-    const email = "wdmrdhyh@gmail.com";
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(email).then(function() {
-        showToast("Email disalin: " + email);
-      }).catch(function() {
-        showToast("Email pengembang: " + email);
-      });
-    } else {
-      showToast("Email pengembang: " + email);
-    }
-  }
-
-  function isStandaloneMode() {
-    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  }
-
-  function updateInstallUIState() {
-    const btn = document.getElementById("btnInstallApp");
-    const modalBtn = document.getElementById("btnPromptInstallInModal");
-    if (!btn) return;
-
-    if (isStandaloneMode()) {
-      btn.textContent = "✓ Terinstal di Perangkat";
-      btn.classList.add("installed");
-      if (modalBtn) modalBtn.style.display = "none";
-    } else if (deferredInstallPrompt) {
-      btn.textContent = "📲 Instal Aplikasi";
-      btn.classList.remove("installed");
-      if (modalBtn) modalBtn.style.display = "inline-flex";
-    } else {
-      btn.textContent = "📲 Instal ke HP / Desktop";
-      btn.classList.remove("installed");
-      if (modalBtn) modalBtn.style.display = "none";
-    }
-  }
-
-  function openInstallModal() {
-    const warn = document.getElementById("fileProtocolWarning");
-    if (warn) {
-      warn.style.display = (window.location.protocol === "file:") ? "block" : "none";
-    }
-    updateInstallUIState();
-    const el = document.getElementById("installModalBackdrop");
-    if (el) el.classList.add("open");
-  }
-
-  function closeInstallModal() {
-    const el = document.getElementById("installModalBackdrop");
-    if (el) el.classList.remove("open");
-  }
-
-  async function triggerDeferredInstall() {
-    if (!deferredInstallPrompt) {
-      openInstallModal();
-      return;
-    }
-    deferredInstallPrompt.prompt();
-    const choiceResult = await deferredInstallPrompt.userChoice;
-    if (choiceResult && choiceResult.outcome === "accepted") {
-      showToast("Aplikasi Rapor Digital sedang diinstal...");
-    }
-    deferredInstallPrompt = null;
-    updateInstallUIState();
-    closeInstallModal();
-  }
-
-  function handleInstallAppClick() {
-    if (isStandaloneMode()) {
-      showToast("Aplikasi sudah berjalan dalam mode terinstal.");
-      return;
-    }
-    if (deferredInstallPrompt) {
-      triggerDeferredInstall();
-    } else {
-      openInstallModal();
-    }
-  }
-
-  window.addEventListener("beforeinstallprompt", function (e) {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    updateInstallUIState();
-  });
-
-  window.addEventListener("appinstalled", function () {
-    deferredInstallPrompt = null;
-    updateInstallUIState();
-    showToast("Berhasil! Rapor Digital telah terinstal di perangkat.");
-  });
-
-  document.addEventListener("keydown", function(e) {
-    if (e.key === "Escape") {
-      closeDevModal();
-      closeInstallModal();
-    }
-  });
-
-  if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("./sw.js").catch(function (err) {
-        console.warn("Registrasi Service Worker gagal:", err);
-      });
-    });
-  }
-
-  updateInstallUIState();
+  setupDynamicPwaManifest();
+  updateNetworkBadge();
+  registerServiceWorkerPWA();
   applyRoleUI();
   renderAll();
   persistToStorage();
+  checkGitHubRemoteUpdateSilent();
+  setInterval(checkGitHubRemoteUpdateSilent, 120000);
 </script>
 </body>
 </html>
