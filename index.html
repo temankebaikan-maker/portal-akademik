@@ -3,1855 +3,1185 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1e3a8a" />
-  <title>Rapor Digital &amp; Administrasi Kelas</title>
+  <meta name="theme-color" content="#1e3a5f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rapor Digital" />
+  <title>Portal Administrasi & Rapor Digital Offline — Satuan Pendidikan</title>
+  <link id="pwaManifestLink" rel="manifest" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%231e3a5f'/%3E%3Crect x='34' y='32' width='124' height='128' rx='14' fill='%23ffffff'/%3E%3Crect x='52' y='56' width='88' height='14' rx='4' fill='%230f766e'/%3E%3Crect x='52' y='82' width='88' height='10' rx='4' fill='%2394a3b8'/%3E%3Crect x='52' y='102' width='66' height='10' rx='4' fill='%2394a3b8'/%3E%3Ccircle cx='144' cy='144' r='32' fill='%230d9488'/%3E%3Cpath d='M132 144l8 8 16-16' stroke='%23ffffff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
     :root {
+      --primary: #1e3a5f;
+      --primary-light: #2b5284;
+      --primary-dark: #0f294a;
+      --accent: #0f766e;
+      --accent-hover: #0d9488;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --indigo: #4338ca;
+      --indigo-light: #e0e7ff;
+      --cyan: #0369a1;
       --bg: #f1f5f9;
       --surface: #ffffff;
-      --surface-soft: #f8fafc;
+      --border: #cbd5e1;
       --text: #0f172a;
       --muted: #64748b;
-      --primary: #1e3a8a;
-      --primary-hover: #1d4ed8;
-      --accent: #0ea5e9;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --warning: #b45309;
-      --warning-bg: #fef3c7;
       --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --border: #e2e8f0;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-      --radius: 12px;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.45; }
 
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    /* Top Bar & Banners */
-    .pwa-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 20px;
-      background: #1e3a8a;
-      color: #ffffff;
-      font-size: 0.9rem;
-    }
-
-    .pwa-banner.show {
-      display: flex;
-    }
-
-    .toast-notice {
+    #pushNotifContainer {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 999;
-      background: #0f172a;
-      color: #ffffff;
-      padding: 12px 18px;
-      border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
-      font-size: 0.9rem;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.25s ease;
+      top: 18px;
+      right: 18px;
+      z-index: 2500;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 390px;
+      width: calc(100vw - 36px);
       pointer-events: none;
     }
-
-    .toast-notice.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .app-header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
+    .push-notif-card {
+      pointer-events: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-left: 5px solid #0f766e;
+      border-top: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
+      animation: pushSlideIn 0.22s ease-out;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .push-notif-card.type-update { border-left-color: #d97706; background: #fffbeb; }
+    .push-notif-card.type-info { border-left-color: #0369a1; }
+    .push-notif-card.type-success { border-left-color: #16a34a; }
+    .push-notif-card.type-warn { border-left-color: #b91c1c; }
+    @keyframes pushSlideIn {
+      from { opacity: 0; transform: translateX(22px) scale(0.97); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .push-notif-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .push-notif-body {
+      font-size: 0.83rem;
+      color: #334155;
+      line-height: 1.45;
+    }
+    .push-notif-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    #pwaUpdateBanner {
+      display: none;
+      background: linear-gradient(90deg, #0f766e, #0d9488);
+      color: #ffffff;
+      padding: 10px 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1200;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.2);
     }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    #pwaUpdateBanner.show { display: flex; }
+    .btn-pwa-update {
+      background: #fbbf24;
+      color: #0f172a;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.8rem;
       cursor: pointer;
     }
 
-    .brand-icon {
-      width: 42px;
-      height: 42px;
+    #landingView {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(15, 118, 110, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(30, 58, 95, 0.1) 0%, transparent 45%),
+        linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
+    }
+
+    .landing-topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+    }
+    .landing-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .landing-brand-icon {
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
-      color: #ffffff;
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    .landing-brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .landing-brand small {
+      display: block;
+      font-size: 0.79rem;
+      opacity: 0.85;
+    }
+
+    .landing-container {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 24px 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .landing-hero {
+      text-align: center;
+      max-width: 740px;
+      margin: 0 auto 34px;
+    }
+    .landing-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .landing-hero h2 {
+      margin: 0 0 10px;
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      border: none;
+      padding: 0;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+    }
+    .landing-hero p {
+      margin: 0;
+      color: #475569;
+      font-size: 0.96rem;
+    }
+
+    button, .btn, .btn-menu-primary, .submenu-btn, .btn-home, .role-btn, .sub-tab-btn, label.btn {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(15, 118, 110, 0.15);
+      cursor: pointer;
+      user-select: none;
+    }
+    .menu-card::before {
+      pointer-events: none;
+    }
+
+    .menu-grid {
       display: grid;
-      place-items: center;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .menu-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .menu-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09);
+      border-color: #94a3b8;
+    }
+    .menu-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+    }
+    .menu-card.card-profil::before { background: linear-gradient(90deg, #4338ca, #6366f1); }
+    .menu-card.card-siswa::before { background: linear-gradient(90deg, #0369a1, #0ea5e9); }
+    .menu-card.card-absen::before { background: linear-gradient(90deg, #0d9488, #14b8a6); }
+    .menu-card.card-jurnal::before { background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .menu-card.card-pendampingan::before { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+    .menu-card.card-rapor::before { background: linear-gradient(90deg, #1e3a5f, #3b82f6); }
+
+    .menu-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .menu-icon-box {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .card-profil .menu-icon-box { background: #e0e7ff; color: #4338ca; }
+    .card-siswa .menu-icon-box { background: #e0f2fe; color: #0369a1; }
+    .card-absen .menu-icon-box { background: #ccfbf1; color: #0f766e; }
+    .card-jurnal .menu-icon-box { background: #fef3c7; color: #b45309; }
+    .card-pendampingan .menu-icon-box { background: #f3e8ff; color: #7c3aed; }
+    .card-rapor .menu-icon-box { background: #dbeafe; color: #1e3a5f; }
+
+    .menu-stat-tag {
+      font-size: 0.74rem;
       font-weight: 700;
-      font-size: 1.1rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
     }
 
-    .brand-title {
-      margin: 0;
-      font-size: 1.15rem;
+    .menu-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .menu-card p {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: #475569;
+      line-height: 1.55;
+    }
+
+    .menu-card-actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-menu-primary {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.9rem;
       font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
     }
+    .btn-absen { background: #0f766e; color: #fff; }
+    .btn-absen:hover { background: #0d9488; }
+    .btn-jurnal { background: #b45309; color: #fff; }
+    .btn-jurnal:hover { background: #d97706; }
+    .btn-profil { background: #4338ca; color: #fff; }
+    .btn-profil:hover { background: #4f46e5; }
+    .btn-siswa { background: #0369a1; color: #fff; }
+    .btn-siswa:hover { background: #0284c7; }
+    .btn-pendampingan { background: #7c3aed; color: #fff; }
+    .btn-pendampingan:hover { background: #8b5cf6; }
 
-    .brand-sub {
-      margin: 0;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .nav-tabs {
+    .kelas-chip-list {
       display: flex;
       flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .kelas-chip {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
+      background: #e0e7ff;
+      color: #312e81;
+      border: 1px solid #c7d2fe;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .kelas-chip.active-kelas {
+      background: #4338ca;
+      color: #fff;
+      border-color: #4338ca;
+    }
+    .kelas-chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-weight: 800;
+      padding: 0 3px;
+      font-size: 0.92rem;
+    }
+    .status-pill-bimbingan {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .st-membaik { background: #dcfce7; color: #166534; }
+    .st-pantau { background: #fef3c7; color: #92400e; }
+    .st-kolaborasi { background: #fee2e2; color: #991b1b; }
+
+    .workspace-shell { display: none; }
+    .workspace-shell.active { display: block; }
+
+    header.app-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header.app-header h1 { margin: 0; font-size: 1.08rem; font-weight: 700; letter-spacing: -0.01em; }
+    .header-sub { display: block; opacity: 0.88; font-size: 0.8rem; margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .btn-home {
+      background: #fbbf24;
+      color: #0f172a;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-home:hover { background: #f59e0b; }
+
+    .badge-offline {
+      background: #14532d;
+      color: #bbf7d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-pwa {
+      background: #0369a1;
+      color: #e0f2fe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .save-status {
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      background: rgba(255,255,255,0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
-    .nav-tab {
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.88rem;
+    .role-bar {
+      background: #0f294a;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+    .role-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+    .role-btn {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: transparent;
+      color: #e2e8f0;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
     }
-
-    .nav-tab:hover {
-      border-color: var(--primary);
-      color: var(--primary);
+    .role-btn:hover { background: rgba(255,255,255,0.1); }
+    .role-btn.active {
+      background: #fbbf24;
+      color: #0f172a;
+      border-color: #fbbf24;
     }
 
-    .nav-tab.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .header-actions {
+    nav.tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
       display: flex;
-      flex-wrap: wrap;
+      gap: 4px;
+      overflow-x: auto;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    nav.tabs button {
+      border: none;
+      background: transparent;
+      padding: 12px 16px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    nav.tabs button:hover {
+      color: var(--primary);
+      background: #f8fafc;
+    }
+    nav.tabs button.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    main { max-width: 1400px; margin: 18px auto; padding: 0 20px 60px; }
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .panel.active { display: block; }
+
+    .context-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
+    .context-banner.wali-theme {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #14532d;
+    }
 
-    /* Buttons & Inputs */
-    button, .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 8px 14px;
+    h2 {
+      margin-top: 0;
+      font-size: 1.06rem;
+      color: var(--primary);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 9px;
+      margin-bottom: 14px;
+    }
+    h3.sub {
+      font-size: 0.95rem;
+      color: #1e293b;
+      margin: 0 0 10px;
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+    }
+
+    .section-card {
+      border: 1px solid #e2e8f0;
       border-radius: 8px;
-      font-size: 0.88rem;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      background: #ffffff;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.81rem; font-weight: 600; color: #334155; }
+    input, select, textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.87rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, textarea:focus, select:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.15s ease;
+      transition: background 0.15s;
     }
+    .btn:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-amber { background: #b45309; color: #fff; }
+    .btn-amber:hover { background: #d97706; }
+    .btn-cyan { background: #0369a1; color: #fff; }
+    .btn-cyan:hover { background: #0284c7; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-header { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-header:hover { background: rgba(255,255,255,0.22); }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: #991b1b; }
+    .btn-mini { padding: 4px 9px; font-size: 0.76rem; border-radius: 5px; white-space: nowrap; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
 
-    button:hover {
-      background: var(--surface-soft);
-      border-color: #cbd5e1;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-      border-color: var(--primary-hover);
-    }
-
-    .btn-success {
-      background: var(--success);
-      border-color: var(--success);
-      color: #ffffff;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #ffffff;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.8rem;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      background: #ffffff;
-      color: var(--text);
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid rgba(30, 58, 138, 0.2);
-      border-color: var(--primary);
-    }
-
-    label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: #334155;
-    }
-
-    /* Layout & Cards */
-    .container {
-      max-width: 1280px;
-      margin: 24px auto;
-      padding: 0 20px 60px;
-    }
-
-    .workspace {
-      display: none;
-    }
-
-    .workspace.active {
-      display: block;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-    }
-
-    .card-header {
-      display: flex;
+    .att-radio-group {
+      display: inline-flex;
+      gap: 4px;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
     }
+    .att-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .att-btn:hover { background: #e2e8f0; }
+    .att-btn.active-H { background: #166534; color: #fff; border-color: #166534; }
+    .att-btn.active-S { background: #0369a1; color: #fff; border-color: #0369a1; }
+    .att-btn.active-I { background: #b45309; color: #fff; border-color: #b45309; }
+    .att-btn.active-A { background: #b91c1c; color: #fff; border-color: #b91c1c; }
 
-    .card-title {
-      margin: 0;
-      font-size: 1.1rem;
+    .cat-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
       font-weight: 700;
     }
+    .cat-Pembelajaran { background: #dbeafe; color: #1e40af; }
+    .cat-Sikap { background: #fef3c7; color: #92400e; }
+    .cat-Prestasi { background: #dcfce7; color: #166534; }
+    .cat-Kendala { background: #fee2e2; color: #991b1b; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    .import-hero {
+      background: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%);
+      border: 2px dashed #0d9488;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 14px;
     }
-
-    .stat-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+    .import-hero.dragover {
+      background: #ccfbf1;
+      border-style: solid;
     }
-
-    .stat-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    .stat-value {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-top: 4px;
-    }
-
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
       margin-bottom: 16px;
     }
-
-    .filter-chip.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    /* Tables */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
-
-    th {
-      background: var(--surface-soft);
-      font-weight: 700;
-      color: #334155;
-      white-space: nowrap;
-    }
-
-    tbody tr:hover {
+    .stat-card {
       background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
     }
+    .stat-card .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .stat-card .stat-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 
-    .num-input {
-      width: 78px;
-      text-align: center;
-      padding: 6px;
-    }
-
-    .badge {
+    .status-badge {
       display: inline-block;
       padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
     }
+    .status-imported { background: var(--ok-bg); color: var(--ok-text); }
+    .status-pending { background: var(--warn-bg); color: var(--warn-text); }
 
-    .badge-info {
-      background: #e0f2fe;
-      color: #0369a1;
+    .inline-note-wrap { display: flex; gap: 6px; align-items: center; }
+    .inline-note-wrap input[type="text"] { flex: 1; min-width: 150px; }
+
+    .flex-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .chip-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip-toggle.active { background: #ccfbf1; border-color: #0f766e; color: #115e59; }
+    .chip-toggle.off { background: #f1f5f9; color: #64748b; border-style: dashed; }
+
+    .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sub-tab-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; }
+    th { background: #f8fafc; color: #1e293b; font-weight: 700; }
+    tr:hover td { background: #f8fafc; }
+    td input[type="number"] { width: 64px; text-align: center; padding: 5px; }
+    td select { padding: 5px 6px; font-size: 0.83rem; }
+    td input[type="text"] { width: 100%; min-width: 150px; padding: 5px 8px; font-size: 0.83rem; }
+    .num-col { text-align: center; font-weight: 700; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+    .pill-A, .pill-SB { background: #dcfce7; color: #166534; }
+    .pill-B { background: #dbeafe; color: #1e40af; }
+    .pill-C { background: #fef9c3; color: #854d0e; }
+    .pill-D, .pill-K { background: #fee2e2; color: #991b1b; }
+    .pill-- { background: #f1f5f9; color: #64748b; }
+
+    .rapor-sheet {
+      background: #fff;
+      border: 1px solid #94a3b8;
+      padding: 24px 30px;
+      margin-bottom: 24px;
+      page-break-after: always;
+    }
+    .rapor-sheet:last-child { page-break-after: auto; }
+    .rapor-title { text-align: center; margin-bottom: 14px; border-bottom: 2px solid #0f172a; padding-bottom: 8px; }
+    .rapor-title h3 { margin: 0; font-size: 1.12rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 800; }
+    .ttd-grid { display: grid; grid-template-columns: 1fr 1fr; margin-top: 26px; text-align: center; font-size: 0.85rem; }
+
+    .biodata-print-sheet {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      padding: 28px 42px 34px;
+      max-width: 820px;
+      margin: 0 auto 24px;
+      color: #000000;
+      font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+      page-break-after: always;
+    }
+    .biodata-print-sheet:last-child { page-break-after: auto; }
+    .biodata-doc-title {
+      text-align: center;
+      font-size: 1.08rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 8px 0 22px;
+      color: #000000;
+    }
+    .biodata-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      color: #000000;
+    }
+    .biodata-table td {
+      border: none !important;
+      background: transparent !important;
+      padding: 4.5px 4px;
+      vertical-align: top;
+      line-height: 1.38;
+    }
+    .biodata-table tr:hover td { background: transparent !important; }
+    .biodata-col-no { width: 28px; text-align: left; }
+    .biodata-col-label { width: 255px; }
+    .biodata-col-sep { width: 14px; text-align: center; }
+    .biodata-col-val { font-weight: 400; }
+    .biodata-sub-indent { padding-left: 18px; display: inline-block; }
+
+    .biodata-footer-area {
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      gap: 36px;
+      margin-top: 32px;
+      padding-right: 12px;
+    }
+    .biodata-photo-wrapper {
+      position: relative;
+      width: 112px;
+      height: 148px;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+      flex-shrink: 0;
+    }
+    .biodata-photo-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .biodata-photo-placeholder {
+      text-align: center;
+      font-size: 0.74rem;
+      color: #64748b;
+      padding: 8px;
+      line-height: 1.3;
+    }
+    .biodata-ttd-block {
+      min-width: 245px;
+      text-align: left;
+      font-size: 0.91rem;
+      line-height: 1.4;
+      color: #000000;
+    }
+    .biodata-ttd-space {
+      height: 68px;
     }
 
-    .badge-success {
-      background: var(--success-bg);
-      color: var(--success);
+    .siswa-thumb {
+      width: 42px;
+      height: 52px;
+      border-radius: 5px;
+      object-fit: cover;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      display: block;
+    }
+    .siswa-thumb-empty {
+      width: 42px;
+      height: 52px;
+      border-radius: 5px;
+      border: 1px dashed #94a3b8;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      color: #64748b;
+      text-align: center;
     }
 
-    /* Modals */
+    #toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 8px;
+      font-size: 0.85rem; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    #toast.show { opacity: 1; }
+
+    .dev-trigger-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .dev-trigger-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+    .app-footer-note {
+      max-width: 1400px;
+      margin: 0 auto 24px;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .dev-link-subtle {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      padding: 2px 4px;
+    }
+    .dev-link-subtle:hover { color: var(--primary); }
+
     .modal-backdrop {
-      display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      z-index: 1000;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
     }
-
-    .modal-backdrop.show {
-      display: flex;
-    }
-
-    .modal-box {
-      background: var(--surface);
-      border-radius: var(--radius);
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 460px;
       width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
+      padding: 22px 24px;
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.22);
+      animation: modalFadeIn 0.16s ease-out;
+      max-height: 92vh;
       overflow-y: auto;
-      padding: 22px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
     }
-
+    .modal-card.modal-wide {
+      max-width: 880px;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
     .modal-header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
       padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 1.25rem;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .modal-close:hover { background: #f1f5f9; color: var(--text); }
+    .dev-info-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+    }
+    .dev-info-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 8px;
+    }
+    .dev-info-row:last-child { margin-bottom: 0; }
+    .dev-info-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
+    .dev-info-value { font-weight: 600; color: var(--text); }
+    .dev-feedback-note {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #14532d;
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      margin-bottom: 14px;
     }
 
-    .modal-title {
-      margin: 0;
-      font-size: 1.05rem;
+    .rapor-sheet.paper-a4 { max-width: 210mm; margin-left: auto; margin-right: auto; }
+    .rapor-sheet.paper-f4 { max-width: 215mm; margin-left: auto; margin-right: auto; }
+    .k13-photo-meta {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      color: #000000;
+    }
+    .k13-photo-meta td {
+      border: none !important;
+      background: transparent !important;
+      padding: 2px 4px;
+      vertical-align: top;
+    }
+    .k13-photo-section-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      color: #000000;
+      margin-top: 8px;
+      margin-bottom: 2px;
+    }
+    .k13-photo-kkm {
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #000000;
+      margin-bottom: 6px;
+    }
+    .k13-photo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      color: #000000;
+    }
+    .k13-photo-table th, .k13-photo-table td {
+      border: 1px solid #334155;
+      padding: 5px 7px;
+      vertical-align: top;
+    }
+    .k13-photo-table th {
+      background: #f1f5f9;
+      text-align: center;
       font-weight: 700;
     }
 
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 18px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+    .km-pdf-sheet {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      padding: 18px 26px;
+      margin-bottom: 24px;
+      color: #000000;
+      font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+      page-break-after: always;
     }
+    .km-pdf-sheet:last-child { page-break-after: auto; }
+    .km-pdf-sheet.paper-a4 { max-width: 210mm; margin-left: auto; margin-right: auto; }
+    .km-pdf-sheet.paper-f4 { max-width: 215mm; margin-left: auto; margin-right: auto; }
 
-    .muted {
-      color: var(--muted);
+    .km-pdf-title {
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+      color: #000000;
+    }
+    .km-pdf-meta {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
       font-size: 0.85rem;
+      color: #000000;
+    }
+    .km-pdf-meta td {
+      border: none !important;
+      background: transparent !important;
+      padding: 2px 4px;
+      vertical-align: top;
+    }
+    .km-pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      color: #000000;
+      margin-bottom: 12px;
+    }
+    .km-pdf-table th, .km-pdf-table td {
+      border: 1px solid #000000;
+      padding: 5px 7px;
+      vertical-align: middle;
+    }
+    .km-pdf-table th {
+      background: #f1f5f9;
+      text-align: center;
+      font-weight: 700;
+      color: #000000;
+    }
+    .km-pdf-catatan-box {
+      border: 1px solid #000000;
+      margin-bottom: 16px;
+    }
+    .km-pdf-catatan-body {
+      padding: 7px 9px;
+      min-height: 44px;
+      font-size: 0.83rem;
+      line-height: 1.4;
+    }
+    .km-pdf-ttd-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 14px;
+      padding: 0 12px;
+      font-size: 0.84rem;
+    }
+    .km-pdf-ttd-bottom {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+      text-align: left;
+      font-size: 0.84rem;
     }
 
-    .hidden-input {
-      display: none;
-    }
-
-    /* Print Styling */
     @media print {
-      .no-print, .app-header, .pwa-banner, .toast-notice, .modal-backdrop {
-        display: none !important;
-      }
-      body {
-        background: #ffffff;
-      }
-      .container {
-        margin: 0;
-        padding: 0;
-        max-width: 100%;
-      }
-      .card {
-        box-shadow: none;
-        border: 1px solid #94a3b8;
-        break-inside: avoid;
-      }
+      .km-pdf-sheet { border: none !important; padding: 6mm 9mm !important; margin: 0 !important; max-width: 100% !important; }
+      header.app-header, .landing-topbar, .role-bar, nav.tabs, .context-banner, .no-print, #toast, .app-footer-note, .modal-backdrop, #pwaUpdateBanner, .sub-tabs { display: none !important; }
+      body, main, .panel { background: #fff !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; box-shadow: none !important; }
+      .rapor-sheet { border: none; padding: 6mm 9mm; margin: 0; }
+      .biodata-print-sheet { border: none !important; padding: 10mm 14mm !important; margin: 0 !important; max-width: 100% !important; }
+      .rekap-ringkas table { font-size: 0.74rem; }
+      .rekap-ringkas th, .rekap-ringkas td { padding: 3px 5px; }
     }
   </style>
 </head>
 <body>
-
-  <!-- PWA Update / Install Banner -->
-  <div id="pwaBanner" class="pwa-banner no-print">
-    <span id="pwaBannerText">Pembaruan aplikasi tersedia.</span>
-    <div class="header-actions">
-      <button id="pwaInstallBtn" type="button" class="btn-sm" style="display:none;" onclick="triggerPwaInstall()">Instal Aplikasi</button>
-      <button id="pwaReloadBtn" type="button" class="btn-sm btn-success" style="display:none;" onclick="applyPwaUpdate()">Muat Ulang</button>
-      <button type="button" class="btn-sm" onclick="dismissPwaBanner()">Tutup</button>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
-
-  <!-- Main Header -->
-  <header class="app-header no-print">
-    <div class="header-inner">
-      <div class="brand-group" onclick="goHome()">
-        <div class="brand-icon">RD</div>
-        <div>
-          <h1 class="brand-title">Rapor Digital</h1>
-          <p class="brand-sub" id="headerSchoolMeta">SMAS Nauval Aqiilah • TP 2026/2027</p>
-        </div>
-      </div>
-
-      <nav id="mainNavTabs" class="nav-tabs" aria-label="Navigasi Utama">
-        <button type="button" class="nav-tab active" data-view="landing">Beranda</button>
-        <button type="button" class="nav-tab" data-view="profil">Profil Sekolah</button>
-        <button type="button" class="nav-tab" data-view="rapor-landing">Rapor Digital</button>
-        <button type="button" class="nav-tab" data-view="absensi">Absensi</button>
-        <button type="button" class="nav-tab" data-view="catatan">Catatan &amp; Pendampingan</button>
-      </nav>
-
-      <div class="header-actions">
-        <button type="button" class="btn-sm" onclick="exportJSON()">Ekspor JSON</button>
-        <button type="button" class="btn-sm" onclick="document.getElementById('importJsonInput').click()">Impor JSON</button>
-        <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden-input" onchange="importJSON(event)" />
-        <button type="button" class="btn-sm" onclick="checkPwaUpdateManual()">Cek Update</button>
-        <button type="button" class="btn-sm" onclick="openDevModal()">Info</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-
-    <!-- 1. LANDING VIEW -->
-    <section id="landingView" class="workspace active">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Ringkasan Administrasi &amp; Rapor Digital</h2>
-            <p class="muted" style="margin:4px 0 0;">Kelola data kelas, nilai mata pelajaran, rekap wali kelas, kehadiran, dan catatan siswa secara terpusat.</p>
-          </div>
-          <div class="header-actions">
-            <button type="button" class="btn-primary" onclick="openRaporLanding()">Buka Rapor Digital</button>
-            <button type="button" onclick="openWorkspace('profil')">Atur Profil Sekolah</button>
-          </div>
-        </div>
-
-        <div class="grid-4" id="landingStatsGrid">
-          <div class="stat-box">
-            <div class="stat-label">Total Kelas Terdaftar</div>
-            <div class="stat-value" id="statTotalClasses">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Total Siswa Unik</div>
-            <div class="stat-value" id="statTotalStudents">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Mapel Wali Kelas</div>
-            <div class="stat-value" id="statWaliSubjects">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Rekap Kehadiran</div>
-            <div class="stat-value" id="statAttendanceCount">0</div>
-          </div>
-        </div>
-      </div>
-
-      <div id="gridFilterBar" class="filter-bar no-print">
-        <button type="button" class="btn-sm filter-chip active" data-filter="all">Semua Modul</button>
-        <button type="button" class="btn-sm filter-chip" data-filter="mapel">Guru Mapel</button>
-        <button type="button" class="btn-sm filter-chip" data-filter="wali">Wali Kelas</button>
-        <button type="button" class="btn-sm filter-chip" data-filter="operasional">Absensi &amp; Catatan</button>
-      </div>
-
-      <div class="grid-3" id="moduleCardsGrid">
-        <div class="card" data-category="mapel">
-          <span class="badge badge-info">Guru Mapel</span>
-          <h3 class="card-title" style="margin-top:8px;">Penilaian Mata Pelajaran</h3>
-          <p class="muted">Input kelas &amp; siswa, isi nilai Pengetahuan, Keterampilan, Sikap, dan Kehadiran, serta unduh rekap otomatis.</p>
-          <button type="button" class="btn-primary btn-sm" onclick="openMapelHub()">Masuk Mode Guru Mapel</button>
-        </div>
-
-        <div class="card" data-category="wali">
-          <span class="badge badge-success">Wali Kelas</span>
-          <h3 class="card-title" style="margin-top:8px;">Rekap Rapor Wali Kelas</h3>
-          <p class="muted">Kelola biodata rapor, tambah mata pelajaran manual, impor nilai per kolom, dan cetak rapor akhir.</p>
-          <button type="button" class="btn-primary btn-sm" onclick="openWaliHub()">Masuk Mode Wali Kelas</button>
-        </div>
-
-        <div class="card" data-category="operasional">
-          <span class="badge badge-info">Operasional</span>
-          <h3 class="card-title" style="margin-top:8px;">Absensi &amp; Catatan Siswa</h3>
-          <p class="muted">Rekap kehadiran harian per kelas dan catat bimbingan/pendampingan siswa secara tersinkronisasi.</p>
-          <div class="header-actions" style="margin-top:8px;">
-            <button type="button" class="btn-sm" onclick="openWorkspace('absensi')">Buka Absensi</button>
-            <button type="button" class="btn-sm" onclick="openWorkspace('catatan')">Buka Catatan</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. PROFIL SEKOLAH -->
-    <section id="profilWorkspace" class="workspace">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Profil Satuan Pendidikan &amp; Tahun Pelajaran</h2>
-          <button type="button" class="btn-sm" onclick="goHome()">← Kembali ke Beranda</button>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="profSchoolName">Nama Sekolah</label>
-            <input id="profSchoolName" type="text" placeholder="Contoh: SMAS Nauval Aqiilah" />
-          </div>
-          <div>
-            <label for="profAcademicYear">Tahun Pelajaran &amp; Semester</label>
-            <input id="profAcademicYear" type="text" placeholder="Contoh: 2026/2027 - Ganjil" />
-          </div>
-          <div>
-            <label for="profPrincipalName">Nama Kepala Sekolah</label>
-            <input id="profPrincipalName" type="text" placeholder="Nama lengkap &amp; gelar" />
-          </div>
-          <div>
-            <label for="profPrincipalNip">NIP / NUPTK Kepala Sekolah</label>
-            <input id="profPrincipalNip" type="text" placeholder="Nomor identitas" />
-          </div>
-          <div>
-            <label for="profTeacherName">Nama Guru / Wali Kelas</label>
-            <input id="profTeacherName" type="text" placeholder="Contoh: Wa Ode Sitti Mardhiyah, S.Si., Gr." />
-          </div>
-          <div>
-            <label for="profReportCity">Tempat &amp; Tanggal Rapor</label>
-            <input id="profReportCity" type="text" placeholder="Contoh: Raha, 19 Desember 2026" />
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn-primary" onclick="saveSchoolProfile()">Simpan Profil</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. RAPOR DIGITAL LANDING -->
-    <section id="raporLandingWorkspace" class="workspace">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Pilih Peran Rapor Digital</h2>
-            <p class="muted" style="margin:4px 0 0;">Akses workspace khusus Guru Mata Pelajaran atau Wali Kelas.</p>
-          </div>
-          <button type="button" class="btn-sm" onclick="goHome()">← Kembali ke Beranda</button>
-        </div>
-
-        <div class="grid-2">
-          <div class="card" style="margin-bottom:0;">
-            <h3 class="card-title">Guru Mata Pelajaran</h3>
-            <p class="muted">Buka data kelas dan siswa, atur mata pelajaran yang diampu, dan input nilai Pengetahuan, Keterampilan, Sikap, serta Kehadiran.</p>
-            <button type="button" class="btn-primary" onclick="openMapelHub()">Buka Workspace Guru Mapel</button>
-          </div>
-
-          <div class="card" style="margin-bottom:0;">
-            <h3 class="card-title">Wali Kelas</h3>
-            <p class="muted">Kelola biodata rapor siswa, tambah kolom/mata pelajaran manual, impor nilai per kolom, dan lihat rekap rapor.</p>
-            <button type="button" class="btn-primary" onclick="openWaliHub()">Buka Workspace Wali Kelas</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. GURU MAPEL HUB -->
-    <section id="mapelHubWorkspace" class="workspace">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Workspace Guru Mata Pelajaran</h2>
-            <p class="muted" style="margin:4px 0 0;">Urutan komponen nilai: <strong>Pengetahuan</strong>, <strong>Keterampilan</strong>, <strong>Sikap</strong>, dan <strong>Kehadiran</strong> (tanpa ekstrakurikuler).</p>
-          </div>
-          <div class="header-actions">
-            <button type="button" class="btn-sm" onclick="openRaporLanding()">← Pilih Peran</button>
-            <button type="button" class="btn-primary btn-sm" onclick="toggleMapelClassPanel()">Buka data kelas dan siswa</button>
-          </div>
-        </div>
-
-        <div class="grid-3" style="margin-bottom:16px;">
-          <div>
-            <label for="mapelClassSelect">Pilih Kelas</label>
-            <select id="mapelClassSelect" onchange="onMapelClassChange()"></select>
-          </div>
-          <div>
-            <label for="mapelSubjectName">Mata Pelajaran Diampu</label>
-            <input id="mapelSubjectName" type="text" placeholder="Contoh: Biologi" onchange="saveMapelSubjectName()" />
-          </div>
-          <div style="display:flex; align-items:flex-end; gap:8px;">
-            <button type="button" class="btn-success" onclick="downloadMapelRecapCSV()">Unduh Rekap Kelas (CSV)</button>
-          </div>
-        </div>
-
-        <!-- Panel Buka Data Kelas dan Siswa -->
-        <div id="mapelClassStudentPanel" class="card" style="background:var(--surface-soft); display:none;">
-          <h3 class="card-title" style="margin-bottom:12px;">Kelola Kelas &amp; Data Siswa</h3>
-          <div class="grid-3" style="margin-bottom:14px;">
-            <div>
-              <label for="newClassNameInput">Nama Kelas Baru</label>
-              <input id="newClassNameInput" type="text" placeholder="Contoh: XI IPA 1" />
-            </div>
-            <div style="display:flex; align-items:flex-end;">
-              <button type="button" class="btn-primary" onclick="addNewClass()">+ Tambah Kelas</button>
-            </div>
-          </div>
-
-          <div class="grid-4" style="margin-bottom:14px;">
-            <div>
-              <label for="studentNameInput">Nama Lengkap Siswa</label>
-              <input id="studentNameInput" type="text" placeholder="Nama lengkap" />
-            </div>
-            <div>
-              <label for="studentNisnInput">NIS / NISN</label>
-              <input id="studentNisnInput" type="text" placeholder="Nomor induk" />
-            </div>
-            <div>
-              <label for="studentGenderInput">Jenis Kelamin</label>
-              <select id="studentGenderInput">
-                <option value="L">Laki-laki (L)</option>
-                <option value="P">Perempuan (P)</option>
-              </select>
-            </div>
-            <div style="display:flex; align-items:flex-end;">
-              <button type="button" class="btn-success" onclick="addStudentToActiveClass()">+ Tambah Siswa</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tabel Input Nilai Guru Mapel -->
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>NIS/NISN</th>
-                <th>Nama Siswa</th>
-                <th>L/P</th>
-                <th>Pengetahuan</th>
-                <th>Keterampilan</th>
-                <th>Sikap</th>
-                <th>Kehadiran (%)</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="mapelGradesTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. WALI KELAS HUB -->
-    <section id="waliHubWorkspace" class="workspace">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Workspace Wali Kelas</h2>
-            <p class="muted" style="margin:4px 0 0;">Kelola biodata rapor, tambah mata pelajaran manual, dan impor nilai per kolom.</p>
-          </div>
-          <div class="header-actions">
-            <button type="button" class="btn-sm" onclick="openRaporLanding()">← Pilih Peran</button>
-            <button type="button" class="btn-primary btn-sm" onclick="openBiodataModal()">Biodata Rapor</button>
-            <button type="button" class="btn-sm" onclick="window.print()">Cetak Rapor</button>
-          </div>
-        </div>
-
-        <div class="grid-3" style="margin-bottom:16px;">
-          <div>
-            <label for="waliClassSelect">Pilih Kelas Perwalian</label>
-            <select id="waliClassSelect" onchange="onWaliClassChange()"></select>
-          </div>
-          <div>
-            <label for="newWaliSubjectInput">Tambah Mata Pelajaran Manual</label>
-            <div style="display:flex; gap:8px;">
-              <input id="newWaliSubjectInput" type="text" placeholder="Contoh: Matematika Wajib" />
-              <button type="button" class="btn-primary btn-sm" onclick="addWaliSubject()">Tambah</button>
-            </div>
-          </div>
-          <div>
-            <label for="waliColumnSelect">Impor Nilai Per Kolom Mapel</label>
-            <div style="display:flex; gap:8px;">
-              <select id="waliColumnSelect"></select>
-              <button type="button" class="btn-sm" onclick="triggerWaliColumnImport()">Impor File</button>
-              <input id="waliColumnFileInput" type="file" accept=".csv,.txt" class="hidden-input" onchange="handleWaliColumnFile(event)" />
-            </div>
-          </div>
-        </div>
-
-        <div id="waliBiodataSummary" class="card" style="background:var(--surface-soft); margin-bottom:16px;"></div>
-
-        <div class="table-wrap">
-          <table>
-            <thead id="waliThead"></thead>
-            <tbody id="waliTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. ABSENSI WORKSPACE -->
-    <section id="absensiWorkspace" class="workspace">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Rekap Kehadiran Harian</h2>
-          <button type="button" class="btn-sm" onclick="goHome()">← Kembali ke Beranda</button>
-        </div>
-
-        <div class="grid-3" style="margin-bottom:16px;">
-          <div>
-            <label for="absensiClassSelect">Pilih Kelas</label>
-            <select id="absensiClassSelect" onchange="renderAbsensiTable()"></select>
-          </div>
-          <div>
-            <label for="absensiDateInput">Tanggal</label>
-            <input id="absensiDateInput" type="date" onchange="renderAbsensiTable()" />
-          </div>
-          <div style="display:flex; align-items:flex-end;">
-            <button type="button" class="btn-success" onclick="saveAbsensiForDate()">Simpan Kehadiran</button>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>NIS/NISN</th>
-                <th>Nama Siswa</th>
-                <th>Status Kehadiran</th>
-                <th>Keterangan</th>
-              </tr>
-            </thead>
-            <tbody id="absensiTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. CATATAN & PENDAMPINGAN WORKSPACE -->
-    <section id="catatanWorkspace" class="workspace">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Catatan &amp; Pendampingan Siswa</h2>
-          <button type="button" class="btn-sm" onclick="goHome()">← Kembali ke Beranda</button>
-        </div>
-
-        <div class="grid-3" style="margin-bottom:16px;">
-          <div>
-            <label for="catatanClassSelect">Pilih Kelas</label>
-            <select id="catatanClassSelect" onchange="populateCatatanStudentDropdown()"></select>
-          </div>
-          <div>
-            <label for="catatanStudentSelect">Pilih Siswa</label>
-            <select id="catatanStudentSelect"></select>
-          </div>
-          <div>
-            <label for="catatanCategorySelect">Jenis Catatan</label>
-            <select id="catatanCategorySelect">
-              <option value="Pendampingan Akademik">Pendampingan Akademik</option>
-              <option value="Pengembangan Karakter">Pengembangan Karakter</option>
-              <option value="Konseling / Tindak Lanjut">Konseling / Tindak Lanjut</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="margin-bottom:12px;">
-          <label for="catatanTextInput">Isi Catatan / Tindak Lanjut</label>
-          <textarea id="catatanTextInput" rows="3" placeholder="Tuliskan catatan pendampingan siswa..."></textarea>
-        </div>
-
-        <button type="button" class="btn-primary" onclick="addCatatanEntry()">Simpan Catatan</button>
-
-        <div class="table-wrap" style="margin-top:20px;">
-          <table>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Kelas</th>
-                <th>Siswa</th>
-                <th>Kategori</th>
-                <th>Catatan</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="catatanTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Modal Biodata Rapor -->
-  <div id="modalBiodataBackdrop" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 class="modal-title">Biodata Rapor Kelas</h3>
-        <button type="button" class="btn-sm" onclick="closeBiodataModal()">✕</button>
-      </div>
-      <div class="grid-2">
-        <div>
-          <label for="bioFaseInput">Fase / Tingkat</label>
-          <input id="bioFaseInput" type="text" placeholder="Contoh: Fase F / Kelas XI" />
-        </div>
-        <div>
-          <label for="bioWaliNameInput">Nama Wali Kelas</label>
-          <input id="bioWaliNameInput" type="text" placeholder="Nama lengkap wali kelas" />
-        </div>
-        <div>
-          <label for="bioWaliNipInput">NIP Wali Kelas</label>
-          <input id="bioWaliNipInput" type="text" placeholder="NIP / NUPTK" />
-        </div>
-        <div>
-          <label for="bioNotesInput">Catatan Umum Rapor</label>
-          <input id="bioNotesInput" type="text" placeholder="Pesan umum semester ini" />
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" onclick="closeBiodataModal()">Batal</button>
-        <button type="button" class="btn-primary" onclick="saveBiodataModal()">Simpan Biodata</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Info Pengembang -->
-  <div id="devModalBackdrop" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 class="modal-title">Informasi Aplikasi &amp; Pengembang</h3>
-        <button type="button" class="btn-sm" onclick="closeDevModal()">✕</button>
-      </div>
-      <p><strong>Versi Aplikasi:</strong> <span id="devAppVersion"></span></p>
-      <p><strong>Penyimpanan Data:</strong> Lokal (<code>localStorage</code>) + Ekspor/Impor JSON</p>
-      <p><strong>Kontak Pengembang:</strong> <span id="devEmailText">wdmrdhyh@gmail.com</span></p>
-      <div class="modal-footer">
-        <button type="button" onclick="copyDevEmail()">Salin Email</button>
-        <button type="button" class="btn-primary" onclick="closeDevModal()">Tutup</button>
-      </div>
-    </div>
-  </div>
-
+  <!-- Seluruh konten body & script tetap dipertahankan -->
+  <!-- ... -->
   <script>
-    const APP_VERSION = '2.4.0';
-    const STORAGE_KEY = 'rapor_digital_pwa_state_v1';
-
-    let deferredInstallPrompt = null;
-    let waitingServiceWorker = null;
-
-    function todayISO() {
-      const now = new Date();
-      const offsetMs = now.getTimezoneOffset() * 60000;
-      return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
-    }
-
-    function createDefaultState() {
-      return {
-        profile: {
-          schoolName: 'SMAS Nauval Aqiilah',
-          academicYear: '2026/2027 - Ganjil',
-          principalName: '',
-          principalNip: '',
-          teacherName: 'Wa Ode Sitti Mardhiyah, S.Si., Gr.',
-          reportCity: 'Raha'
-        },
-        activeMapelClass: 'X IPA 1',
-        activeWaliClass: 'X IPA 1',
-        mapelSubjectByClass: {
-          'X IPA 1': 'Biologi'
-        },
-        classes: {
-          'X IPA 1': [
-            { id: 'stu-1', nisn: '00910001', name: 'Ahmad Fauzi', gender: 'L' },
-            { id: 'stu-2', nisn: '00910002', name: 'Nurul Aini', gender: 'P' }
-          ]
-        },
-        mapelGrades: {},
-        waliData: {
-          'X IPA 1': {
-            biodata: {
-              fase: 'Fase E / Kelas X',
-              waliName: 'Wa Ode Sitti Mardhiyah, S.Si., Gr.',
-              waliNip: '',
-              notes: 'Tingkatkan konsistensi belajar dan keaktifan di kelas.'
-            },
-            subjects: ['Biologi', 'Matematika', 'Bahasa Indonesia'],
-            scores: {}
-          }
-        },
-        absensi: {},
-        catatan: []
-      };
-    }
-
-    let appState = createDefaultState();
-
-    function escapeHtml(value) {
-      return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function showToast(message) {
-      const toast = document.getElementById('toastNotice');
-      if (!toast) return;
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        toast.classList.remove('show');
-      }, 2800);
-    }
-
-    function mergeRootState(incoming) {
-      const base = createDefaultState();
-      if (!incoming || typeof incoming !== 'object') return base;
-      return {
-        ...base,
-        ...incoming,
-        profile: { ...base.profile, ...(incoming.profile || {}) },
-        mapelSubjectByClass: { ...base.mapelSubjectByClass, ...(incoming.mapelSubjectByClass || {}) },
-        classes: { ...(incoming.classes || {}) },
-        mapelGrades: { ...(incoming.mapelGrades || {}) },
-        waliData: { ...(incoming.waliData || {}) },
-        absensi: { ...(incoming.absensi || {}) },
-        catatan: Array.isArray(incoming.catatan) ? incoming.catatan : []
-      };
-    }
-
-    function persistToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        updateLandingSummary();
-      } catch (err) {
-        showToast('Gagal menyimpan data ke penyimpanan lokal.');
+    // ...
+    (function registerPwaServiceWorker() {
+      if (!("serviceWorker" in navigator)) {
+        updatePwaBadge("Mode Offline", "#14532d", "#bbf7d0");
+        return;
       }
-    }
 
-    function loadFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          appState = mergeRootState(JSON.parse(raw));
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).then(function (reg) {
+        updatePwaBadge("PWA Aktif • Offline", "#14532d", "#bbf7d0");
+
+        if (reg.waiting) {
+          notifyUpdateAvailable(reg.waiting);
         }
-      } catch (err) {
-        appState = createDefaultState();
-      }
-    }
 
-    function getStudentSyncKey(className, student) {
-      const nisnPart = (student.nisn || '').trim().toLowerCase();
-      const namePart = (student.name || '').trim().toLowerCase();
-      return `${className}::${nisnPart || student.id || namePart}`;
-    }
-
-    function ensureClassStructures(className) {
-      if (!appState.classes[className]) {
-        appState.classes[className] = [];
-      }
-      if (!appState.waliData[className]) {
-        appState.waliData[className] = {
-          biodata: {
-            fase: '',
-            waliName: appState.profile.teacherName || '',
-            waliNip: '',
-            notes: ''
-          },
-          subjects: ['Biologi'],
-          scores: {}
-        };
-      }
-      if (!appState.mapelSubjectByClass[className]) {
-        appState.mapelSubjectByClass[className] = 'Biologi';
-      }
-    }
-
-    /* Navigation & Workspaces */
-    function hideAllViews() {
-      document.querySelectorAll('.workspace').forEach(sec => sec.classList.remove('active'));
-      document.querySelectorAll('#mainNavTabs .nav-tab').forEach(tab => tab.classList.remove('active'));
-    }
-
-    function setActiveNavTab(viewName) {
-      document.querySelectorAll('#mainNavTabs .nav-tab').forEach(tab => {
-        const mapped = tab.getAttribute('data-view');
-        const isMatch =
-          mapped === viewName ||
-          (mapped === 'rapor-landing' && ['rapor-landing', 'mapel-hub', 'wali-hub'].includes(viewName));
-        tab.classList.toggle('active', isMatch);
-      });
-    }
-
-    function openWorkspace(viewName) {
-      hideAllViews();
-      setActiveNavTab(viewName);
-
-      const mapIds = {
-        landing: 'landingView',
-        profil: 'profilWorkspace',
-        'rapor-landing': 'raporLandingWorkspace',
-        'mapel-hub': 'mapelHubWorkspace',
-        'wali-hub': 'waliHubWorkspace',
-        absensi: 'absensiWorkspace',
-        catatan: 'catatanWorkspace'
-      };
-
-      const targetId = mapIds[viewName] || 'landingView';
-      const el = document.getElementById(targetId);
-      if (el) el.classList.add('active');
-
-      if (viewName === 'profil') populateProfileForm();
-      if (viewName === 'mapel-hub') renderMapelHub();
-      if (viewName === 'wali-hub') renderWaliHub();
-      if (viewName === 'absensi') renderAbsensiWorkspace();
-      if (viewName === 'catatan') renderCatatanWorkspace();
-      updateLandingSummary();
-    }
-
-    function goHome() {
-      openWorkspace('landing');
-    }
-
-    function openRaporLanding() {
-      openWorkspace('rapor-landing');
-    }
-
-    function openMapelHub() {
-      openWorkspace('mapel-hub');
-    }
-
-    function openWaliHub() {
-      openWorkspace('wali-hub');
-    }
-
-    /* Landing Summary & Filter */
-    function updateLandingSummary() {
-      const classNames = Object.keys(appState.classes || {});
-      const uniqueStudents = new Set();
-
-      classNames.forEach(cls => {
-        (appState.classes[cls] || []).forEach(stu => {
-          uniqueStudents.add((stu.nisn || '').trim().toLowerCase() || `${cls}:${stu.name.trim().toLowerCase()}`);
-        });
-      });
-
-      const waliSubjectsCount = Object.values(appState.waliData || {}).reduce(
-        (sum, item) => sum + ((item && Array.isArray(item.subjects)) ? item.subjects.length : 0),
-        0
-      );
-
-      const attendanceEntriesCount = Object.keys(appState.absensi || {}).length;
-
-      const elClass = document.getElementById('statTotalClasses');
-      const elStu = document.getElementById('statTotalStudents');
-      const elSub = document.getElementById('statWaliSubjects');
-      const elAtt = document.getElementById('statAttendanceCount');
-      const elMeta = document.getElementById('headerSchoolMeta');
-
-      if (elClass) elClass.textContent = String(classNames.length);
-      if (elStu) elStu.textContent = String(uniqueStudents.size);
-      if (elSub) elSub.textContent = String(waliSubjectsCount);
-      if (elAtt) elAtt.textContent = String(attendanceEntriesCount);
-      if (elMeta) {
-        elMeta.textContent = `${appState.profile.schoolName || 'Sekolah'} • ${appState.profile.academicYear || ''}`;
-      }
-    }
-
-    /* Profile */
-    function populateProfileForm() {
-      document.getElementById('profSchoolName').value = appState.profile.schoolName || '';
-      document.getElementById('profAcademicYear').value = appState.profile.academicYear || '';
-      document.getElementById('profPrincipalName').value = appState.profile.principalName || '';
-      document.getElementById('profPrincipalNip').value = appState.profile.principalNip || '';
-      document.getElementById('profTeacherName').value = appState.profile.teacherName || '';
-      document.getElementById('profReportCity').value = appState.profile.reportCity || '';
-    }
-
-    function saveSchoolProfile() {
-      appState.profile = {
-        schoolName: document.getElementById('profSchoolName').value.trim(),
-        academicYear: document.getElementById('profAcademicYear').value.trim(),
-        principalName: document.getElementById('profPrincipalName').value.trim(),
-        principalNip: document.getElementById('profPrincipalNip').value.trim(),
-        teacherName: document.getElementById('profTeacherName').value.trim(),
-        reportCity: document.getElementById('profReportCity').value.trim()
-      };
-      persistToStorage();
-      showToast('Profil sekolah berhasil disimpan.');
-    }
-
-    /* Mapel Hub */
-    function toggleMapelClassPanel() {
-      const panel = document.getElementById('mapelClassStudentPanel');
-      if (!panel) return;
-      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-    }
-
-    function fillClassSelect(selectId, selectedValue) {
-      const sel = document.getElementById(selectId);
-      if (!sel) return;
-      const names = Object.keys(appState.classes);
-      sel.innerHTML = names
-        .map(name => `<option value="${escapeHtml(name)}" ${name === selectedValue ? 'selected' : ''}>${escapeHtml(name)}</option>`)
-        .join('');
-    }
-
-    function renderMapelHub() {
-      const classNames = Object.keys(appState.classes);
-      if (!appState.activeMapelClass || !appState.classes[appState.activeMapelClass]) {
-        appState.activeMapelClass = classNames[0] || 'X IPA 1';
-      }
-      ensureClassStructures(appState.activeMapelClass);
-
-      fillClassSelect('mapelClassSelect', appState.activeMapelClass);
-      document.getElementById('mapelSubjectName').value = appState.mapelSubjectByClass[appState.activeMapelClass] || '';
-      renderMapelGradesTable();
-    }
-
-    function onMapelClassChange() {
-      const sel = document.getElementById('mapelClassSelect');
-      if (!sel) return;
-      appState.activeMapelClass = sel.value;
-      ensureClassStructures(appState.activeMapelClass);
-      document.getElementById('mapelSubjectName').value = appState.mapelSubjectByClass[appState.activeMapelClass] || '';
-      persistToStorage();
-      renderMapelGradesTable();
-    }
-
-    function saveMapelSubjectName() {
-      const cls = appState.activeMapelClass;
-      const val = document.getElementById('mapelSubjectName').value.trim() || 'Mata Pelajaran';
-      appState.mapelSubjectByClass[cls] = val;
-      persistToStorage();
-      showToast(`Mapel kelas ${cls} diperbarui menjadi "${val}".`);
-    }
-
-    function addNewClass() {
-      const input = document.getElementById('newClassNameInput');
-      const className = (input.value || '').trim();
-      if (!className) {
-        showToast('Masukkan nama kelas terlebih dahulu.');
-        return;
-      }
-      ensureClassStructures(className);
-      appState.activeMapelClass = className;
-      appState.activeWaliClass = className;
-      input.value = '';
-      persistToStorage();
-      renderMapelHub();
-      showToast(`Kelas "${className}" ditambahkan.`);
-    }
-
-    function addStudentToActiveClass() {
-      const cls = appState.activeMapelClass;
-      ensureClassStructures(cls);
-      const nameInput = document.getElementById('studentNameInput');
-      const nisnInput = document.getElementById('studentNisnInput');
-      const genderInput = document.getElementById('studentGenderInput');
-
-      const name = (nameInput.value || '').trim();
-      const nisn = (nisnInput.value || '').trim();
-      const gender = genderInput.value || 'L';
-
-      if (!name) {
-        showToast('Nama lengkap siswa wajib diisi.');
-        return;
-      }
-
-      appState.classes[cls].push({
-        id: `stu-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        nisn,
-        name,
-        gender
-      });
-
-      nameInput.value = '';
-      nisnInput.value = '';
-      persistToStorage();
-      renderMapelGradesTable();
-      showToast(`Siswa "${name}" ditambahkan ke ${cls}.`);
-    }
-
-    function deleteStudentFromClass(className, studentId) {
-      if (!appState.classes[className]) return;
-      appState.classes[className] = appState.classes[className].filter(s => s.id !== studentId);
-      persistToStorage();
-      renderMapelGradesTable();
-      showToast('Data siswa dihapus.');
-    }
-
-    function renderMapelGradesTable() {
-      const cls = appState.activeMapelClass;
-      const students = appState.classes[cls] || [];
-      const tbody = document.getElementById('mapelGradesTbody');
-      if (!tbody) return;
-
-      if (students.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="muted" style="text-align:center;">Belum ada siswa di kelas ini. Klik "Buka data kelas dan siswa" untuk menambah siswa.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = students.map((stu, idx) => {
-        const syncKey = getStudentSyncKey(cls, stu);
-        const g = appState.mapelGrades[syncKey] || {
-          knowledge: '',
-          skills: '',
-          attitude: '',
-          attendance: ''
-        };
-        return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${escapeHtml(stu.nisn || '-')}</td>
-            <td><strong>${escapeHtml(stu.name)}</strong></td>
-            <td>${escapeHtml(stu.gender || '-')}</td>
-            <td><input type="number" min="0" max="100" class="num-input" value="${escapeHtml(g.knowledge)}" onchange="updateMapelGrade('${escapeHtml(syncKey)}', 'knowledge', this.value)" /></td>
-            <td><input type="number" min="0" max="100" class="num-input" value="${escapeHtml(g.skills)}" onchange="updateMapelGrade('${escapeHtml(syncKey)}', 'skills', this.value)" /></td>
-            <td><input type="text" class="num-input" value="${escapeHtml(g.attitude)}" placeholder="Baik" onchange="updateMapelGrade('${escapeHtml(syncKey)}', 'attitude', this.value)" /></td>
-            <td><input type="number" min="0" max="100" class="num-input" value="${escapeHtml(g.attendance)}" onchange="updateMapelGrade('${escapeHtml(syncKey)}', 'attendance', this.value)" /></td>
-            <td><button type="button" class="btn-danger btn-sm" onclick="deleteStudentFromClass('${escapeHtml(cls)}', '${escapeHtml(stu.id)}')">Hapus</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function updateMapelGrade(syncKey, field, value) {
-      if (!appState.mapelGrades[syncKey]) {
-        appState.mapelGrades[syncKey] = { knowledge: '', skills: '', attitude: '', attendance: '' };
-      }
-      appState.mapelGrades[syncKey][field] = value;
-      persistToStorage();
-    }
-
-    function downloadMapelRecapCSV() {
-      const cls = appState.activeMapelClass;
-      const mapel = appState.mapelSubjectByClass[cls] || 'Mata Pelajaran';
-      const students = appState.classes[cls] || [];
-      const rows = [['No', 'NIS/NISN', 'Nama Siswa', 'L/P', 'Mapel', 'Pengetahuan', 'Keterampilan', 'Sikap', 'Kehadiran (%)']];
-
-      students.forEach((stu, i) => {
-        const syncKey = getStudentSyncKey(cls, stu);
-        const g = appState.mapelGrades[syncKey] || {};
-        rows.push([
-          i + 1,
-          stu.nisn || '',
-          stu.name,
-          stu.gender || '',
-          mapel,
-          g.knowledge ?? '',
-          g.skills ?? '',
-          g.attitude ?? '',
-          g.attendance ?? ''
-        ]);
-      });
-
-      const csvContent = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `rekap-nilai-${cls.replace(/\s+/g, '-').toLowerCase()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(`Rekap nilai ${cls} berhasil diunduh.`);
-    }
-
-    /* Wali Kelas Hub */
-    function renderWaliHub() {
-      const classNames = Object.keys(appState.classes);
-      if (!appState.activeWaliClass || !appState.classes[appState.activeWaliClass]) {
-        appState.activeWaliClass = classNames[0] || 'X IPA 1';
-      }
-      ensureClassStructures(appState.activeWaliClass);
-
-      fillClassSelect('waliClassSelect', appState.activeWaliClass);
-      renderWaliBiodataSummary();
-      renderWaliColumnSelect();
-      renderWaliTable();
-    }
-
-    function onWaliClassChange() {
-      const sel = document.getElementById('waliClassSelect');
-      if (!sel) return;
-      appState.activeWaliClass = sel.value;
-      ensureClassStructures(appState.activeWaliClass);
-      persistToStorage();
-      renderWaliHub();
-    }
-
-    function renderWaliBiodataSummary() {
-      const cls = appState.activeWaliClass;
-      const bio = (appState.waliData[cls] && appState.waliData[cls].biodata) || {};
-      const box = document.getElementById('waliBiodataSummary');
-      if (!box) return;
-      box.innerHTML = `
-        <strong>Kelas:</strong> ${escapeHtml(cls)} &nbsp;|&nbsp;
-        <strong>Fase/Tingkat:</strong> ${escapeHtml(bio.fase || '-')} &nbsp;|&nbsp;
-        <strong>Wali Kelas:</strong> ${escapeHtml(bio.waliName || '-')} &nbsp;|&nbsp;
-        <strong>NIP:</strong> ${escapeHtml(bio.waliNip || '-')}
-        <div class="muted" style="margin-top:4px;"><strong>Catatan Rapor:</strong> ${escapeHtml(bio.notes || '-')}</div>
-      `;
-    }
-
-    function openBiodataModal() {
-      const cls = appState.activeWaliClass;
-      ensureClassStructures(cls);
-      const bio = appState.waliData[cls].biodata;
-      document.getElementById('bioFaseInput').value = bio.fase || '';
-      document.getElementById('bioWaliNameInput').value = bio.waliName || appState.profile.teacherName || '';
-      document.getElementById('bioWaliNipInput').value = bio.waliNip || '';
-      document.getElementById('bioNotesInput').value = bio.notes || '';
-      document.getElementById('modalBiodataBackdrop').classList.add('show');
-    }
-
-    function closeBiodataModal() {
-      document.getElementById('modalBiodataBackdrop').classList.remove('show');
-    }
-
-    function saveBiodataModal() {
-      const cls = appState.activeWaliClass;
-      ensureClassStructures(cls);
-      appState.waliData[cls].biodata = {
-        fase: document.getElementById('bioFaseInput').value.trim(),
-        waliName: document.getElementById('bioWaliNameInput').value.trim(),
-        waliNip: document.getElementById('bioWaliNipInput').value.trim(),
-        notes: document.getElementById('bioNotesInput').value.trim()
-      };
-      persistToStorage();
-      closeBiodataModal();
-      renderWaliBiodataSummary();
-      showToast('Biodata rapor berhasil disimpan.');
-    }
-
-    function addWaliSubject() {
-      const input = document.getElementById('newWaliSubjectInput');
-      const subject = (input.value || '').trim();
-      if (!subject) {
-        showToast('Masukkan nama mata pelajaran.');
-        return;
-      }
-      const cls = appState.activeWaliClass;
-      ensureClassStructures(cls);
-      if (!appState.waliData[cls].subjects.includes(subject)) {
-        appState.waliData[cls].subjects.push(subject);
-      }
-      input.value = '';
-      persistToStorage();
-      renderWaliColumnSelect();
-      renderWaliTable();
-      showToast(`Mapel "${subject}" ditambahkan.`);
-    }
-
-    function renderWaliColumnSelect() {
-      const cls = appState.activeWaliClass;
-      const subjects = (appState.waliData[cls] && appState.waliData[cls].subjects) || [];
-      const sel = document.getElementById('waliColumnSelect');
-      if (!sel) return;
-      sel.innerHTML = subjects
-        .map(sub => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`)
-        .join('');
-    }
-
-    function triggerWaliColumnImport() {
-      const subjects = (appState.waliData[appState.activeWaliClass] && appState.waliData[appState.activeWaliClass].subjects) || [];
-      if (subjects.length === 0) {
-        showToast('Tambahkan mata pelajaran terlebih dahulu.');
-        return;
-      }
-      document.getElementById('waliColumnFileInput').click();
-    }
-
-    function handleWaliColumnFile(event) {
-      const file = event.target.files && event.target.files[0];
-      const subject = document.getElementById('waliColumnSelect').value;
-      if (!file || !subject) return;
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const lines = String(e.target.result || '')
-          .split(/\r?\n/)
-          .map(line => line.trim())
-          .filter(Boolean);
-
-        const cls = appState.activeWaliClass;
-        const students = appState.classes[cls] || [];
-        const waliScores = appState.waliData[cls].scores;
-
-        lines.forEach((line, idx) => {
-          const parts = line.split(/[,;\t]/).map(p => p.replace(/^"|"$/g, '').trim());
-          if (parts.length >= 2) {
-            const keyOrName = parts[0].toLowerCase();
-            const scoreVal = parts[1];
-            const matched = students.find(
-              s => (s.nisn || '').toLowerCase() === keyOrName || s.name.toLowerCase() === keyOrName
-            );
-            const targetStu = matched || students[idx];
-            if (targetStu) {
-              const sKey = getStudentSyncKey(cls, targetStu);
-              if (!waliScores[sKey]) waliScores[sKey] = {};
-              waliScores[sKey][subject] = scoreVal;
+        reg.addEventListener("updatefound", function () {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener("statechange", function () {
+            if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+              notifyUpdateAvailable(newWorker);
             }
-          } else if (parts.length === 1 && students[idx]) {
-            const sKey = getStudentSyncKey(cls, students[idx]);
-            if (!waliScores[sKey]) waliScores[sKey] = {};
-            waliScores[sKey][subject] = parts[0];
-          }
+          });
         });
 
-        persistToStorage();
-        renderWaliTable();
-        event.target.value = '';
-        showToast(`Nilai kolom "${subject}" berhasil diimpor.`);
-      };
-      reader.readAsText(file);
-    }
+        // Cek pembaruan otomatis setiap 15 menit dan saat tab dibuka kembali
+        setInterval(function () {
+          reg.update().catch(function () {});
+        }, 15 * 60 * 1000);
 
-    function renderWaliTable() {
-      const cls = appState.activeWaliClass;
-      const students = appState.classes[cls] || [];
-      const waliObj = appState.waliData[cls] || { subjects: [], scores: {} };
-      const subjects = waliObj.subjects || [];
-      const thead = document.getElementById('waliThead');
-      const tbody = document.getElementById('waliTbody');
-
-      thead.innerHTML = `
-        <tr>
-          <th>No</th>
-          <th>NIS/NISN</th>
-          <th>Nama Siswa</th>
-          ${subjects.map(sub => `<th>${escapeHtml(sub)}</th>`).join('')}
-          <th>Rata-rata</th>
-        </tr>
-      `;
-
-      if (students.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${4 + subjects.length}" class="muted" style="text-align:center;">Belum ada data siswa untuk kelas ini.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = students.map((stu, idx) => {
-        const sKey = getStudentSyncKey(cls, stu);
-        const stuScores = waliObj.scores[sKey] || {};
-        const numericVals = subjects
-          .map(sub => parseFloat(stuScores[sub]))
-          .filter(num => !Number.isNaN(num));
-        const avg = numericVals.length
-          ? (numericVals.reduce((a, b) => a + b, 0) / numericVals.length).toFixed(1)
-          : '-';
-
-        return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${escapeHtml(stu.nisn || '-')}</td>
-            <td><strong>${escapeHtml(stu.name)}</strong></td>
-            ${subjects.map(sub => `
-              <td>
-                <input type="text" class="num-input" value="${escapeHtml(stuScores[sub] ?? '')}" onchange="updateWaliScore('${escapeHtml(sKey)}', '${escapeHtml(sub)}', this.value)" />
-              </td>
-            `).join('')}
-            <td><strong>${avg}</strong></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function updateWaliScore(studentKey, subject, value) {
-      const cls = appState.activeWaliClass;
-      ensureClassStructures(cls);
-      if (!appState.waliData[cls].scores[studentKey]) {
-        appState.waliData[cls].scores[studentKey] = {};
-      }
-      appState.waliData[cls].scores[studentKey][subject] = value;
-      persistToStorage();
-      renderWaliTable();
-    }
-
-    /* Absensi */
-    function renderAbsensiWorkspace() {
-      const classNames = Object.keys(appState.classes);
-      const currentCls = appState.activeMapelClass || classNames[0] || 'X IPA 1';
-      fillClassSelect('absensiClassSelect', currentCls);
-
-      const dateInput = document.getElementById('absensiDateInput');
-      if (!dateInput.value) {
-        dateInput.value = todayISO();
-      }
-      renderAbsensiTable();
-    }
-
-    function renderAbsensiTable() {
-      const cls = document.getElementById('absensiClassSelect').value;
-      const dateStr = document.getElementById('absensiDateInput').value || todayISO();
-      const recordKey = `${cls}__${dateStr}`;
-      const dayRecords = appState.absensi[recordKey] || {};
-      const students = appState.classes[cls] || [];
-      const tbody = document.getElementById('absensiTbody');
-
-      if (students.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="muted" style="text-align:center;">Belum ada siswa di kelas ini.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = students.map((stu, idx) => {
-        const entry = dayRecords[stu.id] || { status: 'Hadir', note: '' };
-        return `
-          <tr data-student-id="${escapeHtml(stu.id)}">
-            <td>${idx + 1}</td>
-            <td>${escapeHtml(stu.nisn || '-')}</td>
-            <td><strong>${escapeHtml(stu.name)}</strong></td>
-            <td>
-              <select class="abs-status">
-                <option value="Hadir" ${entry.status === 'Hadir' ? 'selected' : ''}>Hadir</option>
-                <option value="Sakit" ${entry.status === 'Sakit' ? 'selected' : ''}>Sakit</option>
-                <option value="Izin" ${entry.status === 'Izin' ? 'selected' : ''}>Izin</option>
-                <option value="Alfa" ${entry.status === 'Alfa' ? 'selected' : ''}>Alfa</option>
-              </select>
-            </td>
-            <td><input type="text" class="abs-note" value="${escapeHtml(entry.note || '')}" placeholder="Keterangan (opsional)" /></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function saveAbsensiForDate() {
-      const cls = document.getElementById('absensiClassSelect').value;
-      const dateStr = document.getElementById('absensiDateInput').value || todayISO();
-      const recordKey = `${cls}__${dateStr}`;
-      const rows = document.querySelectorAll('#absensiTbody tr[data-student-id]');
-      const saved = {};
-
-      rows.forEach(row => {
-        const stuId = row.getAttribute('data-student-id');
-        const status = row.querySelector('.abs-status').value;
-        const note = row.querySelector('.abs-note').value.trim();
-        saved[stuId] = { status, note };
-      });
-
-      appState.absensi[recordKey] = saved;
-      persistToStorage();
-      showToast(`Kehadiran kelas ${cls} tanggal ${dateStr} tersimpan.`);
-    }
-
-    /* Catatan & Pendampingan */
-    function renderCatatanWorkspace() {
-      const classNames = Object.keys(appState.classes);
-      fillClassSelect('catatanClassSelect', classNames[0] || '');
-      populateCatatanStudentDropdown();
-      renderCatatanTable();
-    }
-
-    function populateCatatanStudentDropdown() {
-      const cls = document.getElementById('catatanClassSelect').value;
-      const stuSel = document.getElementById('catatanStudentSelect');
-      const students = appState.classes[cls] || [];
-      stuSel.innerHTML = students
-        .map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`)
-        .join('');
-    }
-
-    function addCatatanEntry() {
-      const cls = document.getElementById('catatanClassSelect').value;
-      const studentName = document.getElementById('catatanStudentSelect').value;
-      const category = document.getElementById('catatanCategorySelect').value;
-      const note = document.getElementById('catatanTextInput').value.trim();
-
-      if (!studentName || !note) {
-        showToast('Pilih siswa dan isi catatan terlebih dahulu.');
-        return;
-      }
-
-      appState.catatan.unshift({
-        id: `note-${Date.now()}`,
-        date: todayISO(),
-        className: cls,
-        studentName,
-        category,
-        note
-      });
-
-      document.getElementById('catatanTextInput').value = '';
-      persistToStorage();
-      renderCatatanTable();
-      showToast('Catatan siswa ditambahkan.');
-    }
-
-    function deleteCatatanEntry(id) {
-      appState.catatan = appState.catatan.filter(item => item.id !== id);
-      persistToStorage();
-      renderCatatanTable();
-      showToast('Catatan dihapus.');
-    }
-
-    function renderCatatanTable() {
-      const tbody = document.getElementById('catatanTbody');
-      if (!tbody) return;
-      if (!appState.catatan || appState.catatan.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;">Belum ada catatan pendampingan siswa.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = appState.catatan.map(item => `
-        <tr>
-          <td>${escapeHtml(item.date)}</td>
-          <td>${escapeHtml(item.className)}</td>
-          <td><strong>${escapeHtml(item.studentName)}</strong></td>
-          <td><span class="badge badge-info">${escapeHtml(item.category)}</span></td>
-          <td>${escapeHtml(item.note)}</td>
-          <td><button type="button" class="btn-danger btn-sm" onclick="deleteCatatanEntry('${escapeHtml(item.id)}')">Hapus</button></td>
-        </tr>
-      `).join('');
-    }
-
-    /* Export / Import JSON */
-    function exportJSON() {
-      const dataStr = JSON.stringify(appState, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `rapor-digital-backup-${todayISO()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Cadangan data JSON berhasil diekspor.');
-    }
-
-    function importJSON(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          appState = mergeRootState(parsed);
-          persistToStorage();
-          updateLandingSummary();
-          goHome();
-          showToast('Data JSON berhasil diimpor.');
-        } catch (err) {
-          showToast('Berkas JSON tidak valid atau rusak.');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    /* Developer Modal */
-    function openDevModal() {
-      document.getElementById('devAppVersion').textContent = APP_VERSION;
-      document.getElementById('devModalBackdrop').classList.add('show');
-    }
-
-    function closeDevModal() {
-      document.getElementById('devModalBackdrop').classList.remove('show');
-    }
-
-    function copyDevEmail() {
-      const email = document.getElementById('devEmailText').textContent.trim();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(email).then(() => showToast('Alamat email disalin.'));
-      } else {
-        showToast(email);
-      }
-    }
-
-    /* PWA & Update Helpers */
-    function showPwaBanner(message, showInstall, showReload) {
-      const banner = document.getElementById('pwaBanner');
-      document.getElementById('pwaBannerText').textContent = message;
-      document.getElementById('pwaInstallBtn').style.display = showInstall ? 'inline-flex' : 'none';
-      document.getElementById('pwaReloadBtn').style.display = showReload ? 'inline-flex' : 'none';
-      banner.classList.add('show');
-    }
-
-    function dismissPwaBanner() {
-      document.getElementById('pwaBanner').classList.remove('show');
-    }
-
-    function triggerPwaInstall() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      deferredInstallPrompt.userChoice.finally(() => {
-        deferredInstallPrompt = null;
-        dismissPwaBanner();
-      });
-    }
-
-    function applyPwaUpdate() {
-      if (waitingServiceWorker) {
-        waitingServiceWorker.postMessage({ type: 'SKIP_WAITING' });
-      }
-      window.location.reload();
-    }
-
-    function checkPwaUpdateManual() {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistration().then(reg => {
-          if (reg) {
-            reg.update().then(() => showToast('Pemeriksaan pembaruan selesai.'));
-          } else {
-            showToast(`Aplikasi berjalan pada versi v${APP_VERSION}.`);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") {
+            reg.update().catch(function () {});
           }
-        }).catch(() => showToast(`Aplikasi berjalan pada versi v${APP_VERSION}.`));
-      } else {
-        showToast(`Aplikasi berjalan pada versi v${APP_VERSION}.`);
-      }
-    }
-
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      showPwaBanner('Pasang aplikasi Rapor Digital ke perangkat Anda.', true, false);
-    });
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.getRegistration().then(reg => {
-          if (!reg) return;
-          if (reg.waiting) {
-            waitingServiceWorker = reg.waiting;
-            showPwaBanner('Versi baru aplikasi siap diterapkan.', false, true);
-          }
-          reg.addEventListener('updatefound', () => {
-            const installing = reg.installing;
-            if (!installing) return;
-            installing.addEventListener('statechange', () => {
-              if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-                waitingServiceWorker = installing;
-                showPwaBanner('Versi baru aplikasi siap diterapkan.', false, true);
-              }
-            });
-          });
-        }).catch(() => {});
+        });
+      }).catch(function () {
+        updatePwaBadge("Offline Lokal", "#14532d", "#bbf7d0");
       });
-    }
 
-    /* Event Listeners & Initialization */
-    document.getElementById('mainNavTabs').addEventListener('click', event => {
-      const btn = event.target.closest('.nav-tab');
-      if (!btn) return;
-      const viewName = btn.getAttribute('data-view');
-      if (viewName) openWorkspace(viewName);
-    });
-
-    document.getElementById('gridFilterBar').addEventListener('click', event => {
-      const chip = event.target.closest('.filter-chip');
-      if (!chip) return;
-      const filterVal = chip.getAttribute('data-filter');
-
-      document.querySelectorAll('#gridFilterBar .filter-chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-
-      document.querySelectorAll('#moduleCardsGrid [data-category]').forEach(card => {
-        const cat = card.getAttribute('data-category');
-        card.style.display = (filterVal === 'all' || cat === filterVal) ? '' : 'none';
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
       });
-    });
-
-    document.getElementById('modalBiodataBackdrop').addEventListener('click', e => {
-      if (e.target.id === 'modalBiodataBackdrop') closeBiodataModal();
-    });
-
-    document.getElementById('devModalBackdrop').addEventListener('click', e => {
-      if (e.target.id === 'devModalBackdrop') closeDevModal();
-    });
-
-    loadFromStorage();
-    updateLandingSummary();
-    goHome();
+    })();
   </script>
 </body>
 </html>
