@@ -8,7 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Rapor Digital" />
   <title>Portal Administrasi & Rapor Digital Offline — Satuan Pendidikan</title>
-  <link id="pwaManifestLink" rel="manifest" />
+ <link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%231e3a5f'/%3E%3Crect x='34' y='32' width='124' height='128' rx='14' fill='%23ffffff'/%3E%3Crect x='52' y='56' width='88' height='14' rx='4' fill='%230f766e'/%3E%3Crect x='52' y='82' width='88' height='10' rx='4' fill='%2394a3b8'/%3E%3Crect x='52' y='102' width='66' height='10' rx='4' fill='%2394a3b8'/%3E%3Ccircle cx='144' cy='144' r='32' fill='%230d9488'/%3E%3Cpath d='M132 144l8 8 16-16' stroke='%23ffffff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
     :root {
       --primary: #1e3a5f;
@@ -7687,8 +7688,6 @@
     if (bgColor) badge.style.background = bgColor;
     if (textColor) badge.style.color = textColor;
   }
-
-  (function setupInlineManifest() {
     try {
       const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#1e3a5f"/><rect x="34" y="32" width="124" height="128" rx="14" fill="#ffffff"/><rect x="52" y="56" width="88" height="14" rx="4" fill="#0f766e"/><rect x="52" y="82" width="88" height="10" rx="4" fill="#94a3b8"/><rect x="52" y="102" width="66" height="10" rx="4" fill="#94a3b8"/><circle cx="144" cy="144" r="32" fill="#0d9488"/><path d="M132 144l8 8 16-16" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
@@ -7824,7 +7823,50 @@
     }
   }
 
-  (function registerPwaServiceWorker() {
+(function registerPwaServiceWorker() {
+  if (!("serviceWorker" in navigator)) {
+    updatePwaBadge("Mode Offline", "#14532d", "#bbf7d0");
+    return;
+  }
+
+  navigator.serviceWorker.register("./sw.js", { scope: "./" }).then(function (reg) {
+    updatePwaBadge("PWA Aktif • Offline", "#14532d", "#bbf7d0");
+
+    if (reg.waiting) {
+      notifyUpdateAvailable(reg.waiting);
+    }
+
+    reg.addEventListener("updatefound", function () {
+      const newWorker = reg.installing;
+      if (!newWorker) return;
+      newWorker.addEventListener("statechange", function () {
+        if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+          notifyUpdateAvailable(newWorker);
+        }
+      });
+    });
+
+    // Cek pembaruan otomatis setiap 15 menit dan saat tab dibuka kembali
+    setInterval(function () {
+      reg.update().catch(function () {});
+    }, 15 * 60 * 1000);
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") {
+        reg.update().catch(function () {});
+      }
+    });
+  }).catch(function () {
+    updatePwaBadge("Offline Lokal", "#14532d", "#bbf7d0");
+  });
+
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+})();
     if (!("serviceWorker" in navigator)) {
       updatePwaBadge("Mode Offline", "#14532d", "#bbf7d0");
       return;
