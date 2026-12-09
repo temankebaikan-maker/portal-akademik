@@ -1131,6 +1131,69 @@
       .rekap-ringkas table { font-size: 0.74rem; }
       .rekap-ringkas th, .rekap-ringkas td { padding: 3px 5px; }
     }
+    .k13-sheet {
+  background: #ffffff;
+  color: #000000;
+  padding: 20px 24px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-family: "Calibri", "Segoe UI", Arial, sans-serif;
+}
+.k13-meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 10px;
+  font-size: 0.84rem;
+}
+.k13-meta-table td {
+  border: none !important;
+  padding: 2px 4px;
+  vertical-align: top;
+}
+.k13-section-heading {
+  font-weight: 800;
+  font-size: 0.92rem;
+  margin-top: 8px;
+  margin-bottom: 2px;
+  text-transform: uppercase;
+}
+.k13-kkm-line {
+  font-weight: 700;
+  font-size: 0.84rem;
+  margin-bottom: 6px;
+}
+.k13-grade-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  margin-bottom: 14px;
+}
+.k13-grade-table th,
+.k13-grade-table td {
+  border: 1px solid #334155;
+  padding: 5px 7px;
+  vertical-align: top;
+}
+.k13-grade-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+  text-align: center;
+}
+.k13-group-row td {
+  font-weight: 700;
+  background: #f8fafc;
+}
+.k13-page-break {
+  page-break-before: always;
+  break-before: page;
+}
+.k13-ttd-wali {
+  width: 45%;
+  margin-left: auto;
+  margin-top: 14px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
   </style>
 </head>
 <body>
@@ -6578,111 +6641,113 @@
     const nipKepsekRaw = (ident.nipKepsek || "").trim();
     const barisNipKepsekHtml = (nipKepsekRaw && nipKepsekRaw !== "-") ? ('<br/>NIP. ' + escapeHtml(nipKepsekRaw)) : '';
 
-    if (!isMapel && fmt === "k13") {
-      const kktp = Number(rootState.waliData.bobot.kktp || 75);
+  if (!isMapel && fmt === "k13") {
+      const kktp = Number(rootState.waliData.bobot.kktp || 70);
       const mapels = rootState.waliData.daftarMapelWali || [];
-      const kh = s.kehadiran || { sakit: 0, izin: 0, alpa: 0 };
-      const sk = s.sikap || { spiritual: "B", sosial: "B", disiplin: "B", kerjasama: "B", catatan: "" };
-      const deskSikap = sk.catatan || deskripsiSikapOtomatis(s);
 
-      const mapelRowsHtml = mapels.map(function (m, mIdx) {
-        const nPng = Number((s.nilaiWali && s.nilaiWali[m.kode]) || 0);
-        const pPng = predikatHuruf(nPng);
-        const nKtr = nilaiKeterampilan(s, m.kode);
-        const pKtr = predikatHuruf(nKtr);
-
-        return '<tr>' +
-          '<td style="text-align:center;">' + (mIdx + 1) + '</td>' +
-          '<td><strong>' + escapeHtml(m.nama) + '</strong></td>' +
-          '<td style="text-align:center;">' + nPng + '</td>' +
-          '<td style="text-align:center;">' + pPng + '</td>' +
-          '<td style="text-align:center;">' + nKtr + '</td>' +
-          '<td style="text-align:center;">' + pKtr + '</td>' +
-        '</tr>';
-      }).join("");
-
-      const eksList = normalizeEkskulList(s.ekskul);
-      const eksRowsHtml = eksList.length > 0
-        ? eksList.map(function (ex, exIdx) {
-            return '<tr><td style="text-align:center;">' + (exIdx + 1) + '</td><td>' + escapeHtml(ex.kegiatan || "-") + '</td><td style="text-align:center;">' + escapeHtml(ex.predikat || "Baik") + '</td><td>' + escapeHtml(ex.keterangan || "-") + '</td></tr>';
-          }).join("")
-        : '<tr><td style="text-align:center;">1</td><td>-</td><td style="text-align:center;">-</td><td>Belum ada kegiatan ekstrakurikuler yang dicatat</td></tr>';
-
-      area.innerHTML = '<div class="rapor-sheet ' + paperClass + '" style="color:#000; font-family:\'Calibri\',\'Segoe UI\',Arial,sans-serif;">' +
-        '<div class="rapor-title" style="border-bottom:2px solid #000;"><h3>LAPORAN HASIL BELAJAR PESERTA DIDIK (KURIKULUM 2013)</h3></div>' +
-        '<table class="k13-photo-meta">' +
+      const buildK13MetaBlock = function () {
+        return '<table class="k13-meta-table">' +
           '<tr>' +
-            '<td style="width:155px;">Nama Sekolah</td><td style="width:12px;">:</td><td><strong>' + escapeHtml(ident.namaSekolah || "-") + '</strong></td>' +
-            '<td style="width:125px;">Kelas</td><td style="width:12px;">:</td><td><strong>' + escapeHtml(ident.kelas || "-") + '</strong></td>' +
+            '<td style="width:125px;">Nama Sekolah</td><td style="width:10px;">:</td><td style="width:43%;">' + escapeHtml(ident.namaSekolah || "-") + '</td>' +
+            '<td style="width:115px;">Kelas</td><td style="width:10px;">:</td><td>' + escapeHtml(ident.kelas || "-") + '</td>' +
           '</tr>' +
           '<tr>' +
-            '<td>NPSN</td><td>:</td><td>' + escapeHtml(ident.npsn || "-") + '</td>' +
+            '<td>Alamat</td><td>:</td><td>' + escapeHtml(ident.alamatSekolah || "-") + '</td>' +
             '<td>Semester</td><td>:</td><td>' + escapeHtml(ident.semester || "-") + '</td>' +
           '</tr>' +
           '<tr>' +
-            '<td>Alamat Sekolah</td><td>:</td><td>' + escapeHtml(ident.alamatSekolah || "-") + '</td>' +
+            '<td>Nama</td><td>:</td><td>' + escapeHtml(s.nama || "-") + '</td>' +
             '<td>Tahun Pelajaran</td><td>:</td><td>' + escapeHtml(ident.tahunPelajaran || "-") + '</td>' +
           '</tr>' +
           '<tr>' +
-            '<td>Nama Peserta Didik</td><td>:</td><td><strong>' + escapeHtml(s.nama) + '</strong></td>' +
-            '<td>NIS / NISN</td><td>:</td><td>' + escapeHtml(s.nisn || "-") + '</td>' +
+            '<td>Nomor Induk/NISN</td><td>:</td><td>' + escapeHtml(s.nisn || "-") + '</td>' +
+            '<td colspan="3"></td>' +
           '</tr>' +
-        '</table>' +
+        '</table>';
+      };
 
-        '<div class="k13-photo-section-title">A. SIKAP</div>' +
-        '<table class="k13-photo-table" style="margin-bottom:10px;">' +
-          '<thead><tr><th style="width:170px;">Aspek Sikap</th><th style="width:90px;">Predikat</th><th>Deskripsi</th></tr></thead>' +
-          '<tbody>' +
-            '<tr><td>Sikap Spiritual</td><td style="text-align:center;"><strong>' + escapeHtml(sk.spiritual || "B") + '</strong></td><td rowspan="2">' + escapeHtml(deskSikap) + '</td></tr>' +
-            '<tr><td>Sikap Sosial</td><td style="text-align:center;"><strong>' + escapeHtml(sk.sosial || "B") + '</strong></td></tr>' +
-          '</tbody>' +
-        '</table>' +
+      const buildK13AspectTable = function (modeAspek) {
+        const isKet = modeAspek === "keterampilan";
+        const judulBagian = isKet ? "C. KETERAMPILAN" : "B. PENGETAHUAN";
+        const kolomJudul = isKet ? "Keterampilan" : "Pengetahuan";
 
-        '<div class="k13-photo-section-title">B. PENGETAHUAN DAN KETERAMPILAN (KKM: ' + kktp + ')</div>' +
-        '<table class="k13-photo-table" style="margin-bottom:12px;">' +
-          '<thead>' +
-            '<tr>' +
-              '<th rowspan="2" style="width:36px;">No</th>' +
-              '<th rowspan="2">Mata Pelajaran</th>' +
-              '<th colspan="2">Pengetahuan</th>' +
-              '<th colspan="2">Keterampilan</th>' +
-            '</tr>' +
-            '<tr>' +
-              '<th style="width:70px;">Angka</th>' +
-              '<th style="width:70px;">Predikat</th>' +
-              '<th style="width:70px;">Angka</th>' +
-              '<th style="width:70px;">Predikat</th>' +
-            '</tr>' +
-          '</thead>' +
-          '<tbody>' + mapelRowsHtml + '</tbody>' +
-        '</table>' +
+        // Pengelompokan mata pelajaran ke Kelompok A, B, C (jika mapel belum punya kelompok, otomatis masuk Kelompok A)
+        const groups = { A: [], B: [], C: [] };
+        mapels.forEach(function (m) {
+          const grpRaw = String(m.kelompok || "A").toUpperCase();
+          const grpKey = groups[grpRaw] ? grpRaw : "A";
+          groups[grpKey].push(m);
+        });
 
-        '<div class="k13-photo-section-title">C. EKSTRAKURIKULER</div>' +
-        '<table class="k13-photo-table" style="margin-bottom:10px;">' +
-          '<thead><tr><th style="width:40px;">No</th><th style="width:200px;">Kegiatan Ekstrakurikuler</th><th style="width:110px;">Predikat</th><th>Keterangan</th></tr></thead>' +
-          '<tbody>' + eksRowsHtml + '</tbody>' +
-        '</table>' +
+        const renderGroupRows = function (kodeKel, labelKel) {
+          const items = groups[kodeKel] || [];
+          if (items.length === 0) return "";
+          let html = '<tr class="k13-group-row"><td colspan="5">' + labelKel + '</td></tr>';
+          items.forEach(function (m, idx) {
+            const nilai = isKet
+              ? nilaiKeterampilan(s, m.kode)
+              : Number((s.nilaiWali && s.nilaiWali[m.kode]) || 0);
+            const pred = predikatHuruf(nilai);
+            const desk = (s.deskripsiMapel && s.deskripsiMapel[m.kode] && s.deskripsiMapel[m.kode][modeAspek])
+              || (isKet
+                  ? ("Memiliki penguasaan keterampilan " + (pred === "A" ? "sangat baik" : pred === "B" ? "baik" : "cukup") + ", terutama dalam " + (m.template || ("menerapkan capaian " + m.nama)) + ".")
+                  : ("Memiliki penguasaan pengetahuan yang " + (pred === "A" ? "sangat baik" : pred === "B" ? "baik" : "cukup") + ", terutama dalam " + (m.template || ("memahami materi " + m.nama)) + "."));
 
-        '<div class="k13-photo-section-title">D. KETIDAKHADIRAN</div>' +
-        '<table class="k13-photo-table" style="width:280px; margin-bottom:10px;">' +
-          '<tbody>' +
-            '<tr><td>Sakit</td><td style="width:80px; text-align:center;">' + (kh.sakit || 0) + ' hari</td></tr>' +
-            '<tr><td>Izin</td><td style="text-align:center;">' + (kh.izin || 0) + ' hari</td></tr>' +
-            '<tr><td>Tanpa Keterangan</td><td style="text-align:center;">' + (kh.alpa || 0) + ' hari</td></tr>' +
-          '</tbody>' +
-        '</table>' +
+            html += '<tr>' +
+              '<td style="width:38px; text-align:center;">' + (idx + 1) + '</td>' +
+              '<td style="width:165px;">' + escapeHtml(m.nama) + '</td>' +
+              '<td style="width:58px; text-align:center;">' + nilai + '</td>' +
+              '<td style="width:68px; text-align:center;">' + pred + '</td>' +
+              '<td>' + escapeHtml(desk) + '</td>' +
+            '</tr>';
+          });
+          return html;
+        };
 
-        '<div class="k13-photo-section-title">E. CATATAN WALI KELAS</div>' +
-        '<div style="border:1px solid #334155; padding:7px 9px; min-height:40px; font-size:0.82rem; margin-bottom:14px;">' +
-          escapeHtml(s.catatanWali || catatanWaliOtomatis(s)) +
+        const rowsHtml =
+          renderGroupRows("A", "Kelompok A") +
+          renderGroupRows("B", "Kelompok B") +
+          renderGroupRows("C", "Kelompok C");
+
+        return '<div class="k13-section-heading">' + judulBagian + '</div>' +
+          '<div class="k13-kkm-line">Kriteria Ketuntasan Minimal = ' + kktp + '</div>' +
+          '<table class="k13-grade-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th rowspan="2" style="width:38px; vertical-align:middle;">No</th>' +
+                '<th rowspan="2" style="width:165px; vertical-align:middle;">Mata Pelajaran</th>' +
+                '<th colspan="3">' + kolomJudul + '</th>' +
+              '</tr>' +
+              '<tr>' +
+                '<th style="width:58px;">Nilai</th>' +
+                '<th style="width:68px;">Predikat</th>' +
+                '<th>Deskripsi</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' + (rowsHtml || '<tr><td colspan="5" style="text-align:center;">Belum ada data mata pelajaran.</td></tr>') + '</tbody>' +
+          '</table>';
+      };
+
+      const nipWaliK13 = (ident.nipWali || "").trim();
+      const waliSignHtml = '<div class="k13-ttd-wali">' +
+        '<div>' + escapeHtml(tglCetak) + '</div>' +
+        '<div>Wali Kelas,</div>' +
+        '<div style="height:48px;"></div>' +
+        '<div><strong>' + escapeHtml(ident.namaWali || "-") + '</strong>' +
+        (nipWaliK13 ? ('<br/>NIP. ' + escapeHtml(nipWaliK13)) : '') +
         '</div>' +
-
-        '<div class="ttd-grid">' +
-          '<div>Orang Tua / Wali,<br/><br/><br/><br/>_______________________</div>' +
-          '<div>' + escapeHtml(tglCetak) + '<br/>Wali Kelas,<br/><br/><br/><strong>' + escapeHtml(ident.namaWali || "-") + '</strong>' + barisNipWaliHtml + '</div>' +
-        '</div>' +
-        '<div style="text-align:center; margin-top:18px; font-size:0.85rem;">Mengetahui,<br/>Kepala Sekolah,<br/><br/><br/><strong>' + escapeHtml(ident.namaKepsek || "-") + '</strong>' + barisNipKepsekHtml + '</div>' +
       '</div>';
+
+      area.innerHTML =
+        '<div class="k13-sheet ' + paperClass + '">' +
+          buildK13MetaBlock() +
+          buildK13AspectTable("pengetahuan") +
+          waliSignHtml +
+        '</div>' +
+        '<div class="k13-sheet ' + paperClass + ' k13-page-break">' +
+          buildK13MetaBlock() +
+          buildK13AspectTable("keterampilan") +
+        '</div>';
       return;
     }
 
