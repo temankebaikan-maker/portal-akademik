@@ -1,7 +1,7 @@
 {
-  "name": "Rapor Digital — SMAS Nauval Aqiilah",
-  "short_name": "Rapor Digital",
-  "description": "Aplikasi Rapor Digital PWA untuk Guru Mata Pelajaran dan Wali Kelas SMAS Nauval Aqiilah.",
+  "name": "Portal Akademik & Rapor Digital",
+  "short_name": "Portal Akademik",
+  "description": "Aplikasi web progresif fleksibel untuk manajemen akademik, catatan penilaian, dan rapor digital lintas pengguna.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,13 +11,13 @@
   "lang": "id",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230f766e'/%3E%3Ctext x='96' y='118' font-size='76' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='bold'%3ERD%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='100%25' stop-color='%23115e59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='url(%23g)'/%3E%3Cpath d='M96 44L148 70L96 96L44 70L96 44Z' fill='white'/%3E%3Cpath d='M64 86V116C64 128 78 138 96 138C114 138 128 128 128 116V86L96 102L64 86Z' fill='white' fill-opacity='0.88'/%3E%3C/svg%3E",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230f766e'/%3E%3Ctext x='256' y='315' font-size='200' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='bold'%3ERD%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='100%25' stop-color='%23115e59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='116' fill='url(%23g)'/%3E%3Cpath d='M256 118L394 186L256 254L118 186L256 118Z' fill='white'/%3E%3Cpath d='M172 228V308C172 340 210 366 256 366C302 366 340 340 340 308V228L256 270L172 228Z' fill='white' fill-opacity='0.88'/%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
