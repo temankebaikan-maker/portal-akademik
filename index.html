@@ -1591,7 +1591,8 @@
     <div class="sub-tabs no-print">
       <button type="button" class="sub-tab-btn active" id="btnSubSiswaMaster" onclick="switchSiswaSub('master')">1. Kelas Perwalian &amp; Biodata Lengkap Siswa</button>
       <button type="button" class="sub-tab-btn" id="btnSubSiswaBiodata" onclick="switchSiswaSub('biodata')">2. Pratinjau &amp; Cetak Biodata Rapor Siswa</button>
-      <button type="button" class="sub-tab-btn" style="background:#f0fdf4; border-color:#0f766e; color:#0f766e;" onclick="openWaliRaporWorkspace()">3. Impor Nilai Mapel, Sikap, Ekskul &amp; Cetak Rapor →</button>
+      <button type="button" class="sub-tab-btn" style="background:#f0fdf4; border-color:#0f766e; color:#0f766e;" onclick="openWaliRaporWorkspace()">3. Impor Nilai Mapel, Sikap &amp; Ekskul →</button>
+      <button type="button" class="sub-tab-btn" style="background:#eff6ff; border-color:#1e3a5f; color:#1e3a5f; font-weight:700;" onclick="openWaliCetakLangsung()">4. Pratinjau &amp; Cetak Rapor (KM / K13) →</button>
     </div>
 
     <div id="siswaPanelMaster" class="panel active">
@@ -2415,6 +2416,14 @@
       Guru Mapel mengisi nilai mapelnya lalu ekspor file JSON (.json) untuk disetor ke Wali Kelas.
     </div>
   </div>
+
+    <nav class="tabs no-print" id="raporNavTabs">
+    <button type="button" class="active" data-tab="tab-setup" onclick="switchTab('tab-setup')">1. Identitas &amp; Bobot</button>
+    <button type="button" data-tab="tab-master" onclick="switchTab('tab-master')">2. Master Data &amp; Impor</button>
+    <button type="button" data-tab="tab-nilai" onclick="switchTab('tab-nilai')">3. Grid Nilai &amp; Kehadiran</button>
+    <button type="button" data-tab="tab-deskripsi" onclick="switchTab('tab-deskripsi')">4. Deskripsi Capaian</button>
+    <button type="button" data-tab="tab-cetak" onclick="switchTab('tab-cetak')">5. Pratinjau &amp; Cetak Rapor</button>
+  </nav>
 
   <main>
     <div class="context-banner" id="activeContextBanner">
@@ -3347,6 +3356,7 @@
       document.getElementById("raporWorkspace").classList.add("active");
       applyRoleUI();
       renderAll();
+      switchTab(activeTabId || "tab-setup");
     }
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
   }
@@ -7727,13 +7737,42 @@
     showToast("File Word (" + filename + ") berhasil diunduh");
   }
 
+  function openWaliCetakLangsung() {
+    rootState.activeRole = "wali";
+    persistToStorage();
+    openModule("rapor");
+    switchTab("tab-cetak");
+    renderCetak();
+  }
+
+  function sanitizeStudentFileBaseName(rawName) {
+    const cleaned = String(rawName || "Siswa")
+      .replace(/[\\/:*?"<>|]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return cleaned || "Siswa";
+  }
+
   function exportLaporanToWord() {
     renderCetak();
     const area = document.getElementById("areaCetak");
     const html = area ? area.innerHTML : "";
+    const students = ws().siswa || [];
+    const modeEl = document.getElementById("cetakMode");
+    const stuSel = document.getElementById("cetakSiswaSelect");
+    const mode = modeEl ? modeEl.value : "single";
+
+    if (mode === "single" && students.length > 0) {
+      const chosenKey = stuSel ? stuSel.value : getStudentSyncKey(students[0]);
+      const target = students.find(function (s) { return getStudentSyncKey(s) === chosenKey; }) || students[0];
+      const baseName = sanitizeStudentFileBaseName(target.nama);
+      downloadWordHtml(baseName + " rapor.doc", html, "");
+      return;
+    }
+
     const kls = (ws().identitas.kelas || "Kelas").replace(/[^a-zA-Z0-9_-]/g, "_");
     const roleTag = rootState.activeRole === "mapel" ? "Laporan_Mapel" : "Rapor_Wali";
-    downloadWordHtml(roleTag + "_" + kls + ".doc", html, "");
+    downloadWordHtml(roleTag + "_" + kls + " rapor.doc", html, "");
   }
 
   function exportBiodataToWord() {
