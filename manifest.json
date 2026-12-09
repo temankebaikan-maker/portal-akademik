@@ -1,0 +1,27 @@
+{
+  "id": "./index.html",
+  "name": "Portal Administrasi & Olah Nilai dan Rapor Digital",
+  "short_name": "Rapor Digital",
+  "description": "Aplikasi web progresif (PWA) offline-first untuk administrasi pembelajaran, daftar hadir, jurnal, pendampingan guru wali, dan olah nilai rapor digital.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
