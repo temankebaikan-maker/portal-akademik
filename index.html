@@ -7866,6 +7866,86 @@
   updateLandingSummary();
   persistToStorage();
 </script>
+  let swRegistration = null;
+let refreshing = false;
+
+const updateBanner = document.getElementById("sw-update-banner");
+const btnApplyUpdate = document.getElementById("btn-apply-update");
+const btnCheckUpdate = document.getElementById("btn-check-update");
+
+// Muat ulang halaman otomatis setelah Service Worker baru aktif
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").then((reg) => {
+      swRegistration = reg;
+
+      // Jika sudah ada worker yang menunggu saat halaman dibuka
+      if (reg.waiting) {
+        updateBanner.style.display = "flex";
+      }
+
+      // Pantau pembaruan baru yang sedang diunduh
+      reg.addEventListener("updatefound", () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+
+        newWorker.addEventListener("statechange", () => {
+          if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+            updateBanner.style.display = "flex";
+          }
+        });
+      });
+    });
+  });
+}
+
+// Aksi tombol "Perbarui Sekarang" pada banner
+if (btnApplyUpdate) {
+  btnApplyUpdate.addEventListener("click", () => {
+    if (swRegistration && swRegistration.waiting) {
+      swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+    } else {
+      window.location.reload();
+    }
+  });
+}
+
+// Aksi tombol manual "Cek Pembaruan"
+if (btnCheckUpdate) {
+  btnCheckUpdate.addEventListener("click", async () => {
+    if (!swRegistration) {
+      alert("Service Worker belum aktif. Pastikan aplikasi dibuka lewat HTTPS atau GitHub Pages.");
+      return;
+    }
+
+    const originalText = btnCheckUpdate.textContent;
+    btnCheckUpdate.textContent = "Memeriksa...";
+    btnCheckUpdate.disabled = true;
+
+    try {
+      await swRegistration.update();
+      setTimeout(() => {
+        if (swRegistration.waiting) {
+          updateBanner.style.display = "flex";
+        } else {
+          alert("Aplikasi Rapor Digital sudah menggunakan versi terbaru.");
+        }
+        btnCheckUpdate.textContent = originalText;
+        btnCheckUpdate.disabled = false;
+      }, 1000);
+    } catch (err) {
+      alert("Gagal memeriksa pembaruan. Periksa koneksi internet Anda.");
+      btnCheckUpdate.textContent = originalText;
+      btnCheckUpdate.disabled = false;
+    }
+  });
+}
   <!-- Banner Notifikasi Pembaruan Otomatis -->
 <div id="sw-update-banner" style="display:none; position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:12px 18px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.2); z-index:9999; align-items:center; gap:12px; font-family:sans-serif; font-size:14px; max-width:90vw;">
   <span>Versi baru Rapor Digital tersedia!</span>
@@ -7873,5 +7953,8 @@
     Perbarui Sekarang
   </button>
 </div>
+  <button id="btn-check-update" type="button" style="padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:13px; cursor:pointer;">
+  🔄 Cek Pembaruan
+</button>
 </body>
 </html>
