@@ -2741,244 +2741,6 @@
       </div>
       <div id="areaCetak"></div>
     </section>
-    <section id="tab-master" class="panel">
-      <div id="masterMapelSection">
-        <h2 id="judulMasterTP">Daftar Tujuan Pembelajaran (TP)</h2>
-        <div class="toolbar">
-          <input id="newTpKode" placeholder="Kode (mis. TP.1)" style="width:130px;" />
-          <input id="newTpDesk" placeholder="Rumusan kalimat TP..." style="flex:1; min-width:260px;" />
-          <button type="button" class="btn" onclick="addTP()">+ Tambah TP</button>
-        </div>
-        <div class="table-wrap" style="margin-bottom:16px;">
-          <table>
-            <thead><tr><th style="width:100px;">Kode</th><th>Rumusan Tujuan Pembelajaran</th><th style="width:90px;">Aksi</th></tr></thead>
-            <tbody id="tbodyTP"></tbody>
-          </table>
-        </div>
-        <div class="toolbar" style="margin-bottom:22px; background:#eff6ff; padding:12px 14px; border-radius:8px; border:1px solid #bfdbfe;">
-          <button type="button" class="btn btn-accent" onclick="exportMapelForWali()">Ekspor Nilai Mapel Ini (.JSON) untuk Wali Kelas</button>
-          <span style="font-size:0.83rem; color:#1e3a8a;">File ini berisi nilai pengetahuan, keterampilan, deskripsi capaian, serta data siswa yang siap diimpor langsung oleh Wali Kelas tanpa mengetik ulang.</span>
-        </div>
-      </div>
-
-      <div id="masterWaliSection" style="display:none;">
-        <h2 id="judulMasterMapelWali">Pusat Impor Nilai Guru Mapel &amp; Status Kelengkapan Kelas</h2>
-
-        <div class="import-hero" id="waliDropZone"
-             ondragover="event.preventDefault(); this.classList.add('dragover');"
-             ondragleave="this.classList.remove('dragover');"
-             ondrop="handleWaliFileDrop(event)">
-          <div style="max-width:720px;">
-            <strong style="font-size:0.98rem; color:#0f766e;">Impor Sekaligus File Nilai dari Guru Mata Pelajaran (.JSON)</strong>
-            <div style="font-size:0.84rem; color:#334155; margin-top:4px;">
-              Pilih <strong>1 atau banyak file JSON sekaligus</strong> (atau tarik &amp; lepas file ke kotak ini). Aplikasi akan otomatis menambahkan mata pelajaran yang belum ada, menyinkronkan siswa baru, memperbarui kolom nilai &amp; keterampilan, serta mengisi deskripsi capaian tanpa perlu input ulang.
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <label class="btn btn-accent" style="cursor:pointer; padding:10px 16px;">
-              + Pilih File Setoran Guru Mapel (Bisa Banyak File)
-              <input type="file" accept=".json" multiple style="display:none" onchange="importMapelFromTeacher(event)" />
-            </label>
-            <button type="button" class="btn btn-outline" onclick="syncFromLocalMapelWorkspace()" title="Ambil langsung data dari Mode Guru Mapel di browser ini">
-              Tarik dari Mode Guru Mapel Ini
-            </button>
-          </div>
-        </div>
-
-        <div class="stats-grid" id="waliSummaryCards"></div>
-
-        <div class="toolbar">
-          <input id="newMapelKode" placeholder="Kode Mapel (mis. EKO)" style="width:140px;" />
-          <input id="newMapelNama" placeholder="Tambah Mapel Manual (mis. Ekonomi)" style="width:240px;" />
-          <input id="newMapelTemplate" placeholder="Template kompetensi inti (opsional)..." style="flex:1; min-width:200px;" />
-          <button type="button" class="btn btn-outline" onclick="addMapelWali()">+ Tambah Mapel Manual</button>
-        </div>
-
-        <div class="table-wrap" style="margin-bottom:24px;">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:80px;">Kode</th>
-                <th>Mata Pelajaran</th>
-                <th style="width:155px;">Status Data</th>
-                <th>Guru Pengampu</th>
-                <th>Komponen Keterampilan</th>
-                <th style="width:85px;">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyMapelWali"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <h2 id="judulMasterSiswa">Daftar Peserta Didik</h2>
-      <div class="toolbar">
-        <input id="newSiswaNisn" placeholder="NIS / NISN" style="width:150px;" />
-        <input id="newSiswaNama" placeholder="Nama Lengkap Siswa" style="flex:1; min-width:240px;" />
-        <select id="newSiswaJk"><option value="L">L</option><option value="P">P</option></select>
-        <button type="button" class="btn" onclick="addSiswa()">+ Tambah Siswa</button>
-        <button type="button" class="btn btn-outline" onclick="openMasterBiodataOrKelas()">Kelola Data Kelas / Biodata Siswa →</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th style="width:50px;">No</th><th style="width:140px;">NIS/NISN</th><th>Nama Lengkap</th><th style="width:60px;">L/P</th><th style="width:90px;">Aksi</th></tr></thead>
-          <tbody id="tbodySiswa"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="tab-nilai" class="panel">
-      <h2 id="judulTabNilai">Input Grid Nilai Pengetahuan, Keterampilan, Sikap &amp; Kehadiran</h2>
-      <div class="toolbar" id="toolbarWaliQuickImport" style="display:none; background:#f0fdf4; padding:10px 14px; border-radius:8px; border:1px solid #bbf7d0; justify-content:space-between;">
-        <span style="font-size:0.84rem; color:#14532d;">
-          <strong>Mode Efisien Wali Kelas:</strong> Nilai per mata pelajaran terisi otomatis saat Anda mengimpor file dari Guru Mapel. Wali kelas cukup fokus mengisi <strong>Sikap, Ekstrakurikuler, Kehadiran, &amp; Catatan Wali Kelas</strong> (atau mengoreksi nilai jika perlu).
-        </span>
-        <label class="btn btn-accent btn-mini" style="cursor:pointer;">
-          + Impor File Mapel (.JSON)
-          <input type="file" accept=".json" multiple style="display:none" onchange="importMapelFromTeacher(event)" />
-        </label>
-      </div>
-
-      <div class="toolbar">
-        <input id="searchSiswa" placeholder="Cari nama siswa..." oninput="renderGridNilai()" style="width:260px;" />
-        <span style="font-size:0.84rem; color:var(--muted);">Urutan bagian: <strong>Pengetahuan → Keterampilan → Sikap → Kehadiran</strong>.</span>
-      </div>
-
-      <div class="sub-tabs" id="gridFilterBar">
-        <button type="button" class="sub-tab-btn active" data-filter="all">Tampilkan Semua</button>
-        <button type="button" class="sub-tab-btn" data-filter="akademik" id="btnFilterAkademik">1. Pengetahuan</button>
-        <button type="button" class="sub-tab-btn" data-filter="keterampilan" id="btnFilterKeterampilan">2. Keterampilan</button>
-        <button type="button" class="sub-tab-btn" data-filter="sikap" id="btnFilterSikap">3. Sikap</button>
-        <button type="button" class="sub-tab-btn" data-filter="kehadiran" id="btnFilterKehadiran">4. Kehadiran</button>
-        <button type="button" class="sub-tab-btn" data-filter="ekskul" id="btnFilterEkskul">Ekstrakurikuler</button>
-      </div>
-
-      <div id="gridSectionsContainer">
-        <div id="containerGridAkademik" class="section-card">
-          <h3 class="sub" id="subTitleAkademik">1. Grid Nilai Pengetahuan</h3>
-          <div id="waliAddMapelInlineBox" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; margin-bottom:10px;">
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <strong style="font-size:0.82rem; color:#0f172a;">Tambah Kolom Mapel Manual:</strong>
-              <input id="inlineNewMapelKode" placeholder="Kode (mis. EKO)" style="width:120px; padding:5px 8px; font-size:0.82rem;" />
-              <input id="inlineNewMapelNama" placeholder="Nama Mata Pelajaran (mis. Ekonomi)" style="width:230px; padding:5px 8px; font-size:0.82rem;" onkeydown="if(event.key==='Enter'){event.preventDefault();addMapelWaliInline();}" />
-              <button type="button" class="btn btn-outline btn-mini" onclick="addMapelWaliInline()">+ Tambah Kolom Mapel</button>
-              <span style="font-size:0.78rem; color:var(--muted);">Setiap kolom mapel memiliki tombol <strong>📥 Impor Nilai</strong> (.JSON dari Guru Mapel).</span>
-            </div>
-          </div>
-          <div class="table-wrap"><table id="gridNilaiTable"></table></div>
-        </div>
-
-        <div id="containerGridKeterampilan" class="section-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <h3 class="sub" id="subTitleKeterampilan" style="margin:0;">2. Grid Nilai Keterampilan</h3>
-            <button type="button" class="btn btn-accent btn-mini" onclick="autoFillAllCatatanKeterampilan()">Buat Otomatis Semua Catatan Keterampilan</button>
-          </div>
-
-          <div id="panelKeterampilanMapelConfig" class="flex-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <strong style="font-size:0.87rem; color:#0f172a;">Pengaturan Komponen &amp; Aspek Keterampilan (Bisa Pilih 0–4 Komponen atau Isi Manual):</strong>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-outline btn-mini" onclick="presetMapelKet(['praktik'])">Hanya Praktik</button>
-                <button type="button" class="btn btn-outline btn-mini" onclick="presetMapelKet(['proyek'])">Hanya Proyek</button>
-                <button type="button" class="btn btn-outline btn-mini" onclick="presetMapelKet(['praktik','proyek'])">Praktik + Proyek</button>
-                <button type="button" class="btn btn-outline btn-mini" onclick="presetMapelKet(['praktik','produk','proyek','portofolio'])">Semua 4 Komponen</button>
-                <button type="button" class="btn btn-outline btn-mini" style="color:#b91c1c; border-color:#b91c1c;" onclick="presetMapelKet([])">Tidak Pilih Keempatnya (Manual)</button>
-              </div>
-            </div>
-            <div class="chip-group" id="chipsKeterampilanMapel"></div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-              <label for="mapelAspekKeterampilanInput" style="font-size:0.81rem; font-weight:700; color:#334155;">Aspek / Jenis Penilaian Keterampilan (Isi Manual oleh Guru):</label>
-              <input type="text" id="mapelAspekKeterampilanInput" placeholder="Contoh: Keterampilan praktik, presentasi kelompok, atau proyek..." style="flex:1; min-width:240px; padding:6px 9px; font-size:0.82rem;" onchange="updateAspekKeterampilanMapel(this.value)" />
-            </div>
-          </div>
-
-          <div id="panelKeterampilanWaliConfig" class="flex-box" style="display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-              <div>
-                <strong style="font-size:0.87rem; color:#0f172a;">Lihat / Edit Keterampilan Mapel:</strong>
-                <select id="selectWaliKetMapel" onchange="renderGridNilai()" style="margin-left:8px;"></select>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-outline btn-mini" onclick="applyWaliKetPreset(['praktik'])">Hanya Praktik</button>
-                <button type="button" class="btn btn-outline btn-mini" onclick="applyWaliKetPreset(['proyek'])">Hanya Proyek</button>
-                <button type="button" class="btn btn-outline btn-mini" onclick="applyWaliKetPreset(['praktik','produk','proyek','portofolio'])">Semua 4</button>
-                <button type="button" class="btn btn-outline btn-mini" style="color:#b91c1c; border-color:#b91c1c;" onclick="applyWaliKetPreset([])">Tidak Pilih Keempatnya</button>
-              </div>
-            </div>
-            <div class="chip-group" id="chipsKeterampilanWali"></div>
-          </div>
-
-          <div class="table-wrap"><table id="gridKeterampilanTable"></table></div>
-        </div>
-
-        <div id="containerGridSikap" class="section-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <h3 class="sub" id="subTitleSikap" style="margin:0;">3. Penilaian Sikap Siswa</h3>
-            <button type="button" class="btn btn-accent btn-mini" onclick="autoFillAllCatatanSikap()">Buat Otomatis Semua Deskripsi Sikap</button>
-          </div>
-          <div class="table-wrap"><table id="gridSikapTable"></table></div>
-        </div>
-
-        <div id="containerGridKehadiran" class="section-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <h3 class="sub" id="subTitleKehadiran" style="margin:0;">4. Rekap Kehadiran &amp; Catatan Pembinaan</h3>
-            <button type="button" class="btn btn-accent btn-mini" onclick="autoFillAllCatatanWali()">Buat Otomatis Semua Catatan Pembinaan</button>
-          </div>
-          <div class="table-wrap"><table id="gridKehadiranTable"></table></div>
-        </div>
-
-        <div id="containerGridEkskul" class="section-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <h3 class="sub" id="subTitleEkskul" style="margin:0;">Kegiatan Ekstrakurikuler Siswa</h3>
-            <span style="font-size:0.8rem; color:var(--muted);">Tambahkan kegiatan ekstrakurikuler yang diikuti masing-masing peserta didik beserta predikat dan keterangannya.</span>
-          </div>
-          <div class="table-wrap"><table id="gridEkskulTable"></table></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-deskripsi" class="panel">
-      <h2 id="judulTabDeskripsi">Deskripsi Capaian Pembelajaran Otomatis &amp; Sunting Manual</h2>
-      <div class="toolbar" id="toolbarDeskripsiWali" style="display:none;">
-        <label style="font-weight:600; font-size:0.86rem;">Pilih Siswa:</label>
-        <select id="selectSiswaDeskripsiWali" onchange="renderDeskripsi()"></select>
-      </div>
-      <div class="toolbar">
-        <button type="button" class="btn btn-accent" onclick="generateAllDescriptions()">Buat Otomatis Semua Deskripsi Capaian</button>
-        <span style="font-size:0.84rem; color:var(--muted);">Deskripsi dari file impor Guru Mapel otomatis tampil di sini dan tetap bisa disunting jika diperlukan.</span>
-      </div>
-      <div id="listDeskripsi"></div>
-    </section>
-
-    <section id="tab-cetak" class="panel">
-      <div class="toolbar no-print" style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px solid #cbd5e1; justify-content:space-between;">
-        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-          <label style="font-weight:600; font-size:0.86rem;">Format Rapor:</label>
-          <select id="cetakKurikulumFormat" onchange="handlePrintFormatOrPaperChange()">
-            <option value="merdeka">Format Rapor Kurikulum Merdeka</option>
-            <option value="k13">Format Rapor Kurikulum 2013</option>
-          </select>
-          <label style="font-weight:600; font-size:0.86rem;">Jenis Kertas:</label>
-          <select id="cetakPaperSize" onchange="handlePrintFormatOrPaperChange()">
-            <option value="A4">A4 (210 × 297 mm)</option>
-            <option value="F4">F4 (215 × 330 mm)</option>
-          </select>
-          <label style="font-weight:600; font-size:0.86rem;">Tampilan:</label>
-          <select id="cetakMode" onchange="renderCetak()">
-            <option value="single">Per Siswa (Pilih Nama Siswa)</option>
-            <option value="all_pages">Semua Siswa — Rapor Individual (1 Siswa = 1 Halaman)</option>
-            <option value="summary_one_page">Keseluruhan Kelas — Tabel Rekap 1 Halaman (Semua Siswa)</option>
-          </select>
-          <select id="cetakSiswaSelect" onchange="renderCetak()"></select>
-          <div style="display:inline-flex; align-items:center; gap:6px;">
-            <label for="cetakTanggalRaporInput" style="font-weight:600; font-size:0.84rem; white-space:nowrap;">Tempat &amp; Tanggal Rapor:</label>
-            <input type="text" id="cetakTanggalRaporInput" placeholder="Contoh: Tempat, 19 Desember 2026" oninput="handleCetakTanggalChange(this.value)" style="width:230px; padding:6px 9px; font-size:0.84rem;" />
-          </div>
-        </div>
-        <button type="button" class="btn btn-accent" onclick="window.print()">Cetak / Simpan sebagai PDF</button>
-      </div>
-      <div id="areaCetak"></div>
-    </section>
   </main>
 
   <footer class="app-footer-note no-print">
@@ -3503,6 +3265,12 @@
       const prev = navHistory[navHistory.length - 1] || "landing";
       if (prev === "landing") {
         goHome(true);
+      } else if (prev === "raporLanding") {
+        openRaporLanding(true);
+      } else if (prev === "mapelHub") {
+        openMapelHub(true);
+      } else if (prev === "waliHub") {
+        openWaliHub(true);
       } else {
         openModule(prev, true);
       }
@@ -3511,7 +3279,6 @@
     }
     updateBackButtonsUI();
   }
-
   function goHome(skipPush) {
     if (currentModule === "rapor") {
       syncIdentitasFromInputs(false);
@@ -3570,23 +3337,21 @@
     }
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
   }
-
-  function openRaporLanding() {
-    openModule("raporLanding");
+function openRaporLanding(skipPush) {
+    openModule("raporLanding", skipPush);
   }
 
-  function openMapelHub() {
+  function openMapelHub(skipPush) {
     rootState.activeRole = "mapel";
     persistToStorage();
-    openModule("mapelHub");
+    openModule("mapelHub", skipPush);
   }
 
-  function openWaliHub() {
+  function openWaliHub(skipPush) {
     rootState.activeRole = "wali";
     persistToStorage();
-    openModule("waliHub");
+    openModule("waliHub", skipPush);
   }
-
   function backFromRaporWorkspaceToHub() {
     syncIdentitasFromInputs(false);
     persistToStorage();
@@ -3648,8 +3413,7 @@
 
     return result;
   }
-
-  function openRaporAs(role) {
+function openRaporAs(role, skipPush) {
     rootState.activeRole = role === "wali" ? "wali" : "mapel";
     if (rootState.activeRole === "mapel") {
       const inputtedClasses = getInputtedMapelClasses();
@@ -3666,10 +3430,9 @@
       }
     }
     persistToStorage();
-    openModule("rapor");
+    openModule("rapor", skipPush);
     showToast(role === "mapel" ? "Masuk Rekapitulasi Nilai: Guru Mata Pelajaran" : "Masuk Olah Nilai dan Rapor Digital: Guru Wali Kelas");
   }
-
   function loadMapelClassDataIntoActive(targetKelas) {
     const t = (targetKelas || "").trim();
     if (!t) {
@@ -6058,8 +5821,6 @@
     showToast("Berpindah ke data kelas " + t);
   }
 
-  let activeWaliStudentIdx = 0;
-
 let activeWaliStudentIdx = 0;
 
   /* =========================================================
@@ -7003,8 +6764,7 @@ let activeWaliStudentIdx = 0;
       showToast("Rapor " + s.nama + " berhasil diunduh sebagai file Word (.doc)");
     }
   }
-
-  function renderAll() {
+function renderAll() {
     bindNavTabsSafely();
     applyRoleUI();
     renderIdentitas();
@@ -7014,22 +6774,6 @@ let activeWaliStudentIdx = 0;
     }
     if (activeTabId === "tab-cetak") renderCetak();
   }
-    applyRoleUI();
-    renderIdentitas();
-    renderMaster();
-    if (rootState.activeRole === "mapel") {
-      renderGridNilai();
-    }
-    if (activeTabId === "tab-cetak") renderCetak();
-  }
-    applyRoleUI();
-    renderIdentitas();
-    renderMaster();
-    renderGridNilai();
-    renderDeskripsi();
-    if (activeTabId === "tab-cetak") renderCetak();
-  }
-
   function exportMapelForWali() {
     syncIdentitasFromInputs(false);
     const mData = rootState.mapelData;
