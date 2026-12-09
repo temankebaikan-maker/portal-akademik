@@ -1653,10 +1653,10 @@
       </div>
     </div>
 
-    <div class="sub-tabs no-print">
+<div class="sub-tabs no-print">
       <button type="button" class="sub-tab-btn active" id="btnSubSiswaMaster" onclick="switchSiswaSub('master')">1. Kelas Perwalian &amp; Biodata Lengkap Siswa</button>
       <button type="button" class="sub-tab-btn" id="btnSubSiswaBiodata" onclick="switchSiswaSub('biodata')">2. Pratinjau &amp; Cetak Biodata Rapor Siswa</button>
-      <button type="button" class="sub-tab-btn" style="background:#f0fdf4; border-color:#0f766e; color:#0f766e;" onclick="openWaliRaporWorkspace()">3. Impor Nilai Mapel, Sikap, Ekskul &amp; Cetak Rapor →</button>
+      <button type="button" class="sub-tab-btn" style="background:#f0fdf4; border-color:#0f766e; color:#0f766e;" onclick="openWaliRaporWorkspace()">3. Input Nilai &amp; Cetak Rapor →</button>
     </div>
 
     <div id="siswaPanelMaster" class="panel active">
@@ -2591,62 +2591,91 @@
         </div>
       </div>
 
-      <!-- Bagian khusus Wali Kelas: Grid Nilai per Siswa + Impor JSON Sekaligus & Per Mapel -->
+<!-- Bagian khusus Wali Kelas: Ringkasan, Tambah/Impor Mapel, & Grid Otomatis Siswa Perwalian -->
       <div id="masterWaliSection" style="display:none;">
-        <h2 id="judulMasterMapelWali">Pengisian Nilai per Siswa (Pengetahuan, Keterampilan, Sikap, Ekskul &amp; Kehadiran)</h2>
-
-        <!-- Kotak Impor Sekaligus Banyak File JSON -->
-        <div class="import-hero" id="waliDropZone"
-             ondragover="event.preventDefault(); this.classList.add('dragover');"
-             ondragleave="this.classList.remove('dragover');"
-             ondrop="handleWaliFileDrop(event)">
-          <div style="max-width:680px;">
-            <strong style="font-size:0.96rem; color:#0f766e;">Impor Sekaligus File Nilai dari Guru Mata Pelajaran (.JSON)</strong>
-            <div style="font-size:0.83rem; color:#334155; margin-top:4px;">
-              Pilih <strong>1 atau banyak file JSON sekaligus</strong> (atau tarik &amp; lepas file ke kotak ini). Seluruh nilai pengetahuan, keterampilan, dan daftar siswa otomatis terisi ke grid per siswa.
-            </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 id="judulMasterMapelWali" style="margin:0; border:none; padding:0;">2. Input Nilai Mapel, Sikap, Ekskul &amp; Kehadiran</h2>
+            <span style="font-size:0.82rem; color:var(--muted);">Daftar nama siswa otomatis diambil dari <strong>1. Kelas Perwalian &amp; Biodata Lengkap Siswa</strong>.</span>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <label class="btn btn-accent" style="cursor:pointer; padding:10px 16px;">
-              + Impor Sekaligus (.JSON)
+            <label class="btn btn-accent" style="cursor:pointer;">
+              📥 Impor File Nilai (.JSON)
               <input type="file" accept=".json" multiple style="display:none" onchange="importMapelFromTeacher(event)" />
             </label>
             <button type="button" class="btn btn-outline" onclick="syncFromLocalMapelWorkspace()">
-              Tarik dari Mode Guru Mapel Ini
+              🔄 Tarik dari Mode Guru Mapel
             </button>
           </div>
         </div>
 
-        <!-- Bar Pemilihan & Penambahan Siswa (Dropdown) -->
-        <div class="section-card" style="background:#f8fafc; border-color:#94a3b8;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
-            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1;">
-              <label for="waliPerSiswaDropdown" style="font-weight:800; font-size:0.92rem; color:var(--primary);">Pilih Siswa (Dropdown):</label>
-              <select id="waliPerSiswaDropdown" onchange="handleWaliSelectStudentChange(this.value)" style="min-width:260px; font-weight:700; font-size:0.9rem; border-color:var(--primary);"></select>
-              <button type="button" class="btn btn-outline btn-mini" onclick="stepWaliStudent(-1)">◀ Sebelumnya</button>
-              <button type="button" class="btn btn-outline btn-mini" onclick="stepWaliStudent(1)">Berikutnya ▶</button>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-cyan btn-mini" onclick="openWaliEditCurrentStudentBiodata()">✎ Edit Biodata / Foto Siswa Ini</button>
-              <button type="button" class="btn btn-danger btn-mini" onclick="deleteCurrentWaliStudent()">Hapus Siswa Ini</button>
-            </div>
+        <!-- Ringkasan Jumlah Mapel, Jumlah Siswa, dan Mapel yang Sudah Masuk Nilainya -->
+        <div class="stats-grid" id="waliNilaiSummaryCards">
+          <div class="stat-card">
+            <div class="stat-val" id="statWaliTotalMapel">0</div>
+            <div class="stat-lbl">Jumlah Mata Pelajaran</div>
           </div>
-
-          <!-- Form Tambah Siswa Baru ke Dropdown -->
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:10px; border-top:1px dashed #cbd5e1;">
-            <span style="font-size:0.82rem; font-weight:700; color:#334155;">Tambah Siswa ke Dropdown:</span>
-            <input id="waliAddSiswaNisn" placeholder="NIS / NISN" style="width:145px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addSiswaFromWaliPerSiswa();}" />
-            <input id="waliAddSiswaNama" placeholder="Nama Lengkap Siswa *" style="flex:1; min-width:220px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addSiswaFromWaliPerSiswa();}" />
-            <select id="waliAddSiswaJk" style="width:120px;">
-              <option value="L">Laki-laki (L)</option>
-              <option value="P">Perempuan (P)</option>
-            </select>
-            <button type="button" class="btn btn-accent btn-mini" onclick="addSiswaFromWaliPerSiswa()">+ Tambah Siswa</button>
+          <div class="stat-card">
+            <div class="stat-val" id="statWaliTotalSiswa">0</div>
+            <div class="stat-lbl">Jumlah Siswa Perwalian</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:#0f766e;" id="statWaliMapelMasuk">0 / 0</div>
+            <div class="stat-lbl">Mapel Sudah Masuk Nilainya</div>
           </div>
         </div>
 
-        <!-- Area Grid Pengisian Lengkap Per Siswa Terpilih -->
-        <div id="waliPerSiswaEditorContainer"></div>
+        <!-- Kotak Tambah Mata Pelajaran & Impor per Mapel -->
+        <div class="section-card" style="background:#f8fafc; border-color:#cbd5e1;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <strong style="font-size:0.9rem; color:var(--primary);">Tambah Mata Pelajaran (Isi Manual atau Impor JSON)</strong>
+            <span style="font-size:0.79rem; color:var(--muted);">Setiap mapel yang ditambahkan otomatis muncul pada grid seluruh siswa di bawah.</span>
+          </div>
+          <div class="toolbar" style="margin-bottom:12px;">
+            <select id="waliGridNewMapelKel" style="width:130px;">
+              <option value="A">Kelompok A</option>
+              <option value="B">Kelompok B</option>
+              <option value="C">Kelompok C</option>
+            </select>
+            <input type="text" id="waliGridNewMapelKode" placeholder="Kode (mis. BIO)" style="width:120px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addMapelToWaliGrid();}" />
+            <input type="text" id="waliGridNewMapelNama" placeholder="Nama Mata Pelajaran Baru *" style="flex:1; min-width:220px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addMapelToWaliGrid();}" />
+            <button type="button" class="btn btn-cyan" onclick="addMapelToWaliGrid()">+ Tambah Mapel</button>
+          </div>
+
+          <!-- Daftar Mapel Terdaftar + Tombol Impor JSON per Mapel -->
+          <div id="waliRegisteredMapelChips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+
+        <!-- Navigasi Sub-Bagian Input di Tab Input Nilai -->
+        <div class="sub-tabs" id="waliInputSubTabs">
+          <button type="button" class="sub-tab-btn active" data-wsub="mapel" onclick="switchWaliInputSub('mapel', this)">A. Grid Nilai Mapel (Pengetahuan &amp; Keterampilan)</button>
+          <button type="button" class="sub-tab-btn" data-wsub="sikap" onclick="switchWaliInputSub('sikap', this)">B. Sikap, Ekskul &amp; Kehadiran Siswa</button>
+        </div>
+
+        <!-- Bagian A: Grid Otomatis Seluruh Siswa x Seluruh Mapel -->
+        <div id="waliGridMapelSection" class="section-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label for="waliFilterMapelSelect" style="font-weight:700; font-size:0.84rem; color:#334155;">Tampilkan Mapel:</label>
+              <select id="waliFilterMapelSelect" onchange="renderWaliAutoStudentGrid()" style="min-width:220px; font-weight:600;"></select>
+            </div>
+            <input type="text" id="waliGridSearchSiswa" placeholder="Cari nama siswa perwalian..." oninput="renderWaliAutoStudentGrid()" style="width:230px;" />
+          </div>
+          <div class="table-wrap">
+            <table id="tableWaliAutoGrid"></table>
+          </div>
+        </div>
+
+        <!-- Bagian B: Grid Sikap, Ekstrakurikuler & Kehadiran Seluruh Siswa -->
+        <div id="waliGridNonMapelSection" class="section-card" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <strong style="font-size:0.9rem; color:var(--primary);">Rekap Sikap, Ekstrakurikuler &amp; Kehadiran Siswa Perwalian</strong>
+            <button type="button" class="btn btn-outline btn-mini" onclick="openWaliHub()">+ Kelola Data Siswa di Sub-Menu 1</button>
+          </div>
+          <div class="table-wrap">
+            <table id="tableWaliNonMapelGrid"></table>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -3829,10 +3858,11 @@ function openRaporAs(role, skipPush) {
     openMapelRekapNilai();
   }
 
-  function openWaliRaporWorkspace() {
+function openWaliRaporWorkspace() {
     openRaporAs("wali");
+    const navBtn1 = document.getElementById("navBtn1");
+    if (navBtn1) switchTab("tab-setup", navBtn1);
   }
-
   function updateKelasWaliFromHub(val) {
     const prof = rootState.portalData.profilGuru;
     prof.isGuruWali = true;
@@ -5848,76 +5878,294 @@ let activeWaliStudentIdx = 0;
 
     const idKelasSel = document.getElementById("id_kelas_select");
     const idKelasInp = document.getElementById("id_kelas");
-    if (isMapel) {
-      if (typeof populateMapelClassDropdowns === "function") populateMapelClassDropdowns();
+    let activeWaliInputSub = "mapel";
+
+  function switchWaliInputSub(subName, btnEl) {
+    activeWaliInputSub = subName;
+    document.querySelectorAll("#waliInputSubTabs button").forEach(function (b) {
+      b.classList.remove("active");
+    });
+    if (btnEl) btnEl.classList.add("active");
+
+    const mapelSec = document.getElementById("waliGridMapelSection");
+    const nonMapelSec = document.getElementById("waliGridNonMapelSection");
+    if (mapelSec) mapelSec.style.display = subName === "mapel" ? "block" : "none";
+    if (nonMapelSec) nonMapelSec.style.display = subName === "sikap" ? "block" : "none";
+
+    if (subName === "sikap") {
+      renderWaliNonMapelGrid();
     } else {
-      if (idKelasSel) idKelasSel.style.display = "none";
-      if (idKelasInp) idKelasInp.style.display = "block";
+      renderWaliAutoStudentGrid();
+    }
+  }
+
+  function addMapelToWaliGrid() {
+    const kelEl = document.getElementById("waliGridNewMapelKel");
+    const kodeEl = document.getElementById("waliGridNewMapelKode");
+    const namaEl = document.getElementById("waliGridNewMapelNama");
+
+    const nama = (namaEl && namaEl.value ? namaEl.value : "").trim();
+    if (!nama) {
+      alert("Masukkan nama mata pelajaran terlebih dahulu.");
+      if (namaEl) namaEl.focus();
+      return;
     }
 
-    const modeLabel = isMapel ? "Mode Guru Mapel" : "Mode Wali Kelas";
-    const headerTitleParts = ["Olah Nilai dan Rapor Digital — " + sekolah, modeLabel];
-    if (kls) headerTitleParts.push("Kelas " + kls);
-    if (periodeText) headerTitleParts.push(periodeText);
-    const elHeaderTitle = document.getElementById("appHeaderTitle");
-    if (elHeaderTitle) elHeaderTitle.textContent = headerTitleParts.join(" • ");
-
-    const subParts = [isMapel ? "Mode Guru Mata Pelajaran" : "Mode Guru Wali Kelas"];
-    if (kls) subParts.push("Kelas " + kls);
-    if (periodeText) subParts.push(periodeText);
-    const elSubTitle = document.getElementById("headerSubtitle");
-    if (elSubTitle) elSubTitle.textContent = subParts.join(" • ");
-
-    const elRoleHint = document.getElementById("roleHint");
-    if (elRoleHint) {
-      elRoleHint.textContent = isMapel
-        ? "Guru Mapel mengisi nilai per kelas lalu unduh/ekspor file JSON (.json) untuk disetor ke Wali Kelas."
-        : "Wali Kelas: 1. Identitas Sekolah → 2. Pengisian Nilai per Siswa (Manual / Impor JSON) → 3. Pratinjau & Cetak Rapor.";
+    const kelompok = (kelEl && kelEl.value) || "A";
+    let kode = (kodeEl && kodeEl.value ? kodeEl.value : "").trim().toUpperCase();
+    if (!kode) {
+      kode = nama.replace(/[^A-Za-z0-9]/g, "").slice(0, 5).toUpperCase() || ("MPL" + (rootState.waliData.daftarMapelWali.length + 1));
     }
 
-    const toggleEl = function (id, show, displayType) {
-      const el = document.getElementById(id);
-      if (el) el.style.display = show ? (displayType || "flex") : "none";
-    };
+    const exists = (rootState.waliData.daftarMapelWali || []).some(function (m) {
+      return m.kode.toUpperCase() === kode || m.nama.toLowerCase() === nama.toLowerCase();
+    });
+    if (exists) {
+      alert("Mata pelajaran atau kode tersebut sudah ada dalam daftar.");
+      return;
+    }
 
-    toggleEl("fieldJenjangSetup", isMapel, "flex");
-    toggleEl("fieldMataPelajaran", isMapel, "flex");
-    toggleEl("fieldNamaGuru", isMapel, "flex");
-    toggleEl("fieldNipGuru", isMapel, "flex");
-    toggleEl("fieldNamaWali", !isMapel, "flex");
-    toggleEl("fieldNipWali", !isMapel, "flex");
+    rootState.waliData.daftarMapelWali.push({
+      kode: kode,
+      nama: nama,
+      kelompok: kelompok,
+      komponen: [],
+      aspekManual: "",
+      template: "menguasai capaian pembelajaran " + nama,
+      statusImpor: "manual",
+      guruPengampu: "-",
+      waktuImpor: ""
+    });
 
-    toggleEl("sectionBobotMapel", isMapel, "block");
-    toggleEl("fieldBobotTP", isMapel, "flex");
-    toggleEl("fieldBobotSTS", isMapel, "flex");
-    toggleEl("fieldBobotSAS", isMapel, "flex");
+    if (kodeEl) kodeEl.value = "";
+    if (namaEl) namaEl.value = "";
+    saveState("Mata pelajaran " + nama + " ditambahkan");
+    renderWaliPerSiswaWorkspace();
+  }
 
-    toggleEl("masterMapelSection", isMapel, "block");
-    toggleEl("masterWaliSection", !isMapel, "block");
-    toggleEl("panelKeterampilanMapelConfig", isMapel, "block");
+  function removeMapelFromWaliGrid(mIdx) {
+    const m = rootState.waliData.daftarMapelWali[mIdx];
+    if (!m) return;
+    if (!confirm("Hapus mata pelajaran " + m.nama + " dari daftar penilaian wali kelas?")) return;
+    rootState.waliData.daftarMapelWali.splice(mIdx, 1);
+    saveState("Mata pelajaran " + m.nama + " dihapus");
+    renderWaliPerSiswaWorkspace();
+  }
 
-    const navBtn1 = document.getElementById("navBtn1");
-    const navBtn2 = document.getElementById("navBtn2");
-    const navBtn3 = document.getElementById("navBtn3");
-    const navBtn5 = document.getElementById("navBtn5");
+  function updWaliNilaiManual(sIdx, kodeMapel, aspek, rawVal) {
+    const s = rootState.waliData.siswa[sIdx];
+    if (!s) return;
+    const numVal = Math.max(0, Math.min(100, Number(rawVal) || 0));
 
-    if (isMapel) {
-      if (navBtn1) navBtn1.textContent = "1. Pengaturan & Identitas";
-      if (navBtn2) navBtn2.textContent = "2. Siswa & TP Mapel";
-      if (navBtn3) {
-        navBtn3.style.display = "inline-block";
-        navBtn3.textContent = "3. Input Nilai (Grid)";
-      }
-      if (navBtn5) navBtn5.textContent = "4. Pratinjau & Cetak";
+    if (aspek === "pengetahuan") {
+      if (!s.nilaiWali) s.nilaiWali = {};
+      s.nilaiWali[kodeMapel] = numVal;
     } else {
-      if (navBtn1) navBtn1.textContent = "1. Identitas Sekolah";
-      if (navBtn2) navBtn2.textContent = "2. Nilai & Data per Siswa";
-      if (navBtn3) navBtn3.style.display = "none";
-      if (navBtn5) navBtn5.textContent = "3. Pratinjau & Cetak Rapor";
-      if (activeTabId === "tab-nilai" || activeTabId === "tab-deskripsi") {
-        switchTab("tab-master", navBtn2);
+      if (!s.keterampilanMapel) s.keterampilanMapel = {};
+      if (!s.keterampilanMapel[kodeMapel]) {
+        s.keterampilanMapel[kodeMapel] = { praktik: 0, produk: 0, proyek: 0, portofolio: 0, manual: numVal, aspek: "", catatan: "" };
+      } else {
+        s.keterampilanMapel[kodeMapel].manual = numVal;
+      }
+      const mEntry = (rootState.waliData.daftarMapelWali || []).find(function (m) { return m.kode === kodeMapel; });
+      if (mEntry) mEntry.komponen = [];
+    }
+
+    persistToStorage();
+    updateWaliNilaiSummaryStats();
+    renderWaliAutoStudentGrid();
+  }
+
+  function updateWaliNilaiSummaryStats() {
+    const mapels = rootState.waliData.daftarMapelWali || [];
+    const students = rootState.waliData.siswa || [];
+
+    let mapelTerisiCount = 0;
+    mapels.forEach(function (m) {
+      const hasAnyScore = students.some(function (s) {
+        const nP = Number((s.nilaiWali && s.nilaiWali[m.kode]) || 0);
+        const nK = typeof nilaiKeterampilan === "function"
+          ? Number(nilaiKeterampilan(s, m.kode) || 0)
+          : Number((s.keterampilanMapel && s.keterampilanMapel[m.kode] && s.keterampilanMapel[m.kode].manual) || 0);
+        return nP > 0 || nK > 0;
+      });
+      if (hasAnyScore || m.statusImpor === "diimpor") {
+        mapelTerisiCount++;
+      }
+    });
+
+    const elTotalMapel = document.getElementById("statWaliTotalMapel");
+    const elTotalSiswa = document.getElementById("statWaliTotalSiswa");
+    const elMapelMasuk = document.getElementById("statWaliMapelMasuk");
+
+    if (elTotalMapel) elTotalMapel.textContent = mapels.length;
+    if (elTotalSiswa) elTotalSiswa.textContent = students.length;
+    if (elMapelMasuk) elMapelMasuk.textContent = mapelTerisiCount + " / " + mapels.length;
+  }
+
+  function renderWaliPerSiswaWorkspace() {
+    updateWaliNilaiSummaryStats();
+
+    const mapels = rootState.waliData.daftarMapelWali || [];
+    const students = rootState.waliData.siswa || [];
+
+    // Render daftar chip mapel + tombol impor JSON per mapel
+    const chipsWrap = document.getElementById("waliRegisteredMapelChips");
+    if (chipsWrap) {
+      if (mapels.length === 0) {
+        chipsWrap.innerHTML = '<span style="font-size:0.82rem; color:#64748b;">Belum ada mata pelajaran. Tambahkan mata pelajaran di atas.</span>';
+      } else {
+        chipsWrap.innerHTML = mapels.map(function (m, idx) {
+          const hasScore = students.some(function (s) {
+            const p = Number((s.nilaiWali && s.nilaiWali[m.kode]) || 0);
+            const k = Number((s.keterampilanMapel && s.keterampilanMapel[m.kode] && s.keterampilanMapel[m.kode].manual) || 0);
+            return p > 0 || k > 0;
+          });
+          const badgeCls = (m.statusImpor === "diimpor" || hasScore) ? "status-imported" : "status-pending";
+          const statusTxt = m.statusImpor === "diimpor" ? "✓ Impor JSON" : (hasScore ? "✓ Terisi Manual" : "Kosong");
+          return '<div style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:6px 10px; font-size:0.81rem;">' +
+            '<strong>' + escapeHtml(m.nama) + '</strong> <span style="color:#64748b;">(' + escapeHtml(m.kode) + ')</span>' +
+            '<span class="status-badge ' + badgeCls + '" style="font-size:0.68rem;">' + statusTxt + '</span>' +
+            '<label class="btn btn-outline btn-mini" style="cursor:pointer; padding:2px 7px; font-size:0.7rem;" title="Impor file JSON khusus mapel ini">📥 Impor<input type="file" accept=".json" style="display:none" onchange="importSingleMapelForColumn(event, \'' + escapeJsStr(m.kode) + '\')" /></label>' +
+            '<button type="button" class="btn btn-danger btn-mini" style="padding:2px 6px; font-size:0.7rem;" onclick="removeMapelFromWaliGrid(' + idx + ')" title="Hapus mapel">&times;</button>' +
+          '</div>';
+        }).join("");
       }
     }
+
+    // Isi dropdown filter mapel
+    const filterSel = document.getElementById("waliFilterMapelSelect");
+    if (filterSel) {
+      const prevVal = filterSel.value;
+      filterSel.innerHTML = '<option value="ALL">Semua Mata Pelajaran (' + mapels.length + ' Mapel)</option>' +
+        mapels.map(function (m) {
+          return '<option value="' + escapeHtml(m.kode) + '">' + escapeHtml(m.nama) + ' (' + escapeHtml(m.kode) + ')</option>';
+        }).join("");
+      if (prevVal && (prevVal === "ALL" || mapels.some(function (m) { return m.kode === prevVal; }))) {
+        filterSel.value = prevVal;
+      }
+    }
+
+    if (activeWaliInputSub === "sikap") {
+      renderWaliNonMapelGrid();
+    } else {
+      renderWaliAutoStudentGrid();
+    }
+  }
+
+  function renderWaliAutoStudentGrid() {
+    const table = document.getElementById("tableWaliAutoGrid");
+    if (!table) return;
+
+    const allStudents = rootState.waliData.siswa || [];
+    const allMapels = rootState.waliData.daftarMapelWali || [];
+    const filterKode = (document.getElementById("waliFilterMapelSelect") && document.getElementById("waliFilterMapelSelect").value) || "ALL";
+    const searchQ = (document.getElementById("waliGridSearchSiswa") && document.getElementById("waliGridSearchSiswa").value || "").toLowerCase().trim();
+
+    if (allStudents.length === 0) {
+      table.innerHTML = '<tbody><tr><td style="text-align:center; padding:22px; color:#64748b;">Belum ada nama siswa perwalian. Silakan isi daftar siswa terlebih dahulu di sub-menu <strong>1. Kelas Perwalian &amp; Biodata Lengkap Siswa</strong>.</td></tr></tbody>';
+      return;
+    }
+
+    const visibleMapels = filterKode === "ALL"
+      ? allMapels
+      : allMapels.filter(function (m) { return m.kode === filterKode; });
+
+    if (visibleMapels.length === 0) {
+      table.innerHTML = '<tbody><tr><td style="text-align:center; padding:22px; color:#64748b;">Belum ada mata pelajaran ditambahkan. Klik <strong>+ Tambah Mapel</strong> di atas.</td></tr></tbody>';
+      return;
+    }
+
+    // Header 2 baris: Baris 1 Nama Mapel, Baris 2 Kolom Pengetahuan (P) & Keterampilan (K)
+    let headRow1 = '<tr>' +
+      '<th rowspan="2" style="width:42px; text-align:center; position:sticky; left:0; z-index:2; background:#f8fafc;">No</th>' +
+      '<th rowspan="2" style="min-width:190px; position:sticky; left:42px; z-index:2; background:#f8fafc;">Nama Siswa Perwalian</th>';
+    let headRow2 = '<tr>';
+
+    visibleMapels.forEach(function (m) {
+      headRow1 += '<th colspan="2" style="text-align:center; min-width:140px;">' + escapeHtml(m.nama) + '<br/><span style="font-size:0.7rem; font-weight:500; color:#64748b;">(' + escapeHtml(m.kode) + ')</span></th>';
+      headRow2 += '<th style="text-align:center; width:70px; font-size:0.76rem;">Pengetahuan</th>' +
+        '<th style="text-align:center; width:70px; font-size:0.76rem;">Keterampilan</th>';
+    });
+    headRow1 += '</tr>';
+    headRow2 += '</tr>';
+
+    const filteredStudents = allStudents.map(function (s, origIdx) {
+      return { student: s, origIdx: origIdx };
+    }).filter(function (item) {
+      if (!searchQ) return true;
+      return (item.student.nama || "").toLowerCase().includes(searchQ) || (item.student.nisn || "").toLowerCase().includes(searchQ);
+    });
+
+    const bodyHtml = filteredStudents.map(function (item, displayIdx) {
+      const s = item.student;
+      const sIdx = item.origIdx;
+      let cells = '<td style="text-align:center; position:sticky; left:0; background:#fff; z-index:1;">' + (displayIdx + 1) + '</td>' +
+        '<td style="position:sticky; left:42px; background:#fff; z-index:1;"><strong>' + escapeHtml(s.nama) + '</strong><br/><span style="font-size:0.73rem; color:#64748b;">NIS/NISN: ' + escapeHtml(s.nisn || "-") + '</span></td>';
+
+      visibleMapels.forEach(function (m) {
+        const nP = Number((s.nilaiWali && s.nilaiWali[m.kode]) || 0);
+        const nK = typeof nilaiKeterampilan === "function"
+          ? Number(nilaiKeterampilan(s, m.kode) || 0)
+          : Number((s.keterampilanMapel && s.keterampilanMapel[m.kode] && s.keterampilanMapel[m.kode].manual) || 0);
+
+        cells += '<td style="text-align:center;">' +
+            '<input type="number" min="0" max="100" value="' + nP + '" onchange="updWaliNilaiManual(' + sIdx + ', \'' + escapeJsStr(m.kode) + '\', \'pengetahuan\', this.value)" />' +
+          '</td>' +
+          '<td style="text-align:center;">' +
+            '<input type="number" min="0" max="100" value="' + nK + '" onchange="updWaliNilaiManual(' + sIdx + ', \'' + escapeJsStr(m.kode) + '\', \'keterampilan\', this.value)" />' +
+          '</td>';
+      });
+
+      return '<tr>' + cells + '</tr>';
+    }).join("");
+
+    table.innerHTML = '<thead>' + headRow1 + headRow2 + '</thead><tbody>' + bodyHtml + '</tbody>';
+  }
+
+  function renderWaliNonMapelGrid() {
+    const table = document.getElementById("tableWaliNonMapelGrid");
+    if (!table) return;
+    const students = rootState.waliData.siswa || [];
+    if (students.length === 0) {
+      table.innerHTML = '<tbody><tr><td style="text-align:center; padding:18px; color:#64748b;">Belum ada data siswa perwalian.</td></tr></tbody>';
+      return;
+    }
+
+    const sikapOpts = ["SB", "B", "C", "K"];
+    let html = '<thead><tr>' +
+      '<th style="width:42px;">No</th>' +
+      '<th style="min-width:180px;">Nama Siswa</th>' +
+      '<th style="width:85px;">Spiritual</th>' +
+      '<th style="width:85px;">Sosial</th>' +
+      '<th style="width:70px;">Sakit</th>' +
+      '<th style="width:70px;">Izin</th>' +
+      '<th style="width:70px;">Alpa</th>' +
+      '<th>Catatan Wali Kelas</th>' +
+    '</tr></thead><tbody>';
+
+    html += students.map(function (s, idx) {
+      const sk = s.sikap || { spiritual: "B", sosial: "B", disiplin: "B", kerjasama: "B", catatan: "" };
+      const kh = s.kehadiran || { sakit: 0, izin: 0, alpa: 0 };
+      const mkSel = function (field) {
+        return '<select onchange="updSikapField(' + idx + ',\'' + field + '\',this.value)">' +
+          sikapOpts.map(function (o) { return '<option value="' + o + '"' + (sk[field] === o ? ' selected' : '') + '>' + o + '</option>'; }).join("") +
+        '</select>';
+      };
+      return '<tr>' +
+        '<td>' + (idx + 1) + '</td>' +
+        '<td><strong>' + escapeHtml(s.nama) + '</strong></td>' +
+        '<td>' + mkSel("spiritual") + '</td>' +
+        '<td>' + mkSel("sosial") + '</td>' +
+        '<td><input type="number" min="0" value="' + (kh.sakit || 0) + '" onchange="updKehadiran(' + idx + ',\'sakit\',this.value)" /></td>' +
+        '<td><input type="number" min="0" value="' + (kh.izin || 0) + '" onchange="updKehadiran(' + idx + ',\'izin\',this.value)" /></td>' +
+        '<td><input type="number" min="0" value="' + (kh.alpa || 0) + '" onchange="updKehadiran(' + idx + ',\'alpa\',this.value)" /></td>' +
+        '<td><input type="text" value="' + escapeHtml(s.catatanWali || "") + '" placeholder="Catatan wali kelas..." onchange="updCatatanWali(' + idx + ',this.value)" /></td>' +
+      '</tr>';
+    }).join("") + '</tbody>';
+
+    table.innerHTML = html;
+  }
 
     const elJudulId = document.getElementById("judulTabIdentitas");
     if (elJudulId) {
