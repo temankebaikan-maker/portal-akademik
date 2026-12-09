@@ -6060,17 +6060,27 @@
 
   let activeWaliStudentIdx = 0;
 
+let activeWaliStudentIdx = 0;
+
+  /* =========================================================
+     1. NAVIGASI, ROLE UI & PEMULIHAN EVENT KLIK
+     ========================================================= */
   function applyRoleUI() {
     const isMapel = rootState.activeRole === "mapel";
-    const prof = rootState.portalData.profilGuru || createDefaultProfilGuru();
-    const sekolah = (ws().identitas.namaSekolah || prof.namaSekolah || "").trim() || "Satuan Pendidikan";
-    const kls = (ws().identitas.kelas || "").trim();
-    const tp = (ws().identitas.tahunPelajaran || prof.tahunPelajaran || "").trim();
-    const smt = (ws().identitas.semester || prof.semester || "").trim();
+    const prof = (rootState.portalData && rootState.portalData.profilGuru)
+      ? rootState.portalData.profilGuru
+      : (typeof createDefaultProfilGuru === "function" ? createDefaultProfilGuru() : {});
+    const ident = ws().identitas || {};
+    const sekolah = (ident.namaSekolah || prof.namaSekolah || "").trim() || "Satuan Pendidikan";
+    const kls = (ident.kelas || "").trim();
+    const tp = (ident.tahunPelajaran || prof.tahunPelajaran || "").trim();
+    const smt = (ident.semester || prof.semester || "").trim();
     const periodeText = [tp ? "TP " + tp : "", smt ? "(" + smt + ")" : ""].filter(Boolean).join(" ");
 
-    document.getElementById("btnRoleMapel").classList.toggle("active", isMapel);
-    document.getElementById("btnRoleWali").classList.toggle("active", !isMapel);
+    const btnMapel = document.getElementById("btnRoleMapel");
+    const btnWali = document.getElementById("btnRoleWali");
+    if (btnMapel) btnMapel.classList.toggle("active", isMapel);
+    if (btnWali) btnWali.classList.toggle("active", !isMapel);
 
     const picker = document.getElementById("roleBarMapelClassPicker");
     if (picker) picker.style.display = isMapel ? "inline-flex" : "none";
@@ -6078,7 +6088,7 @@
     const idKelasSel = document.getElementById("id_kelas_select");
     const idKelasInp = document.getElementById("id_kelas");
     if (isMapel) {
-      populateMapelClassDropdowns();
+      if (typeof populateMapelClassDropdowns === "function") populateMapelClassDropdowns();
     } else {
       if (idKelasSel) idKelasSel.style.display = "none";
       if (idKelasInp) idKelasInp.style.display = "block";
@@ -6088,109 +6098,148 @@
     const headerTitleParts = ["Olah Nilai dan Rapor Digital — " + sekolah, modeLabel];
     if (kls) headerTitleParts.push("Kelas " + kls);
     if (periodeText) headerTitleParts.push(periodeText);
-    document.getElementById("appHeaderTitle").textContent = headerTitleParts.join(" • ");
+    const elHeaderTitle = document.getElementById("appHeaderTitle");
+    if (elHeaderTitle) elHeaderTitle.textContent = headerTitleParts.join(" • ");
 
     const subParts = [isMapel ? "Mode Guru Mata Pelajaran" : "Mode Guru Wali Kelas"];
     if (kls) subParts.push("Kelas " + kls);
     if (periodeText) subParts.push(periodeText);
-    document.getElementById("headerSubtitle").textContent = subParts.join(" • ");
+    const elSubTitle = document.getElementById("headerSubtitle");
+    if (elSubTitle) elSubTitle.textContent = subParts.join(" • ");
 
-    document.getElementById("roleHint").textContent = isMapel
-      ? "Guru Mapel mengisi nilai per kelas lalu unduh/ekspor file JSON (.json) untuk disetor ke Wali Kelas."
-      : "Wali Kelas: 1. Identitas Sekolah → 2. Pengisian Nilai per Siswa (Manual / Impor JSON) → 3. Pratinjau & Cetak Rapor.";
+    const elRoleHint = document.getElementById("roleHint");
+    if (elRoleHint) {
+      elRoleHint.textContent = isMapel
+        ? "Guru Mapel mengisi nilai per kelas lalu unduh/ekspor file JSON (.json) untuk disetor ke Wali Kelas."
+        : "Wali Kelas: 1. Identitas Sekolah → 2. Pengisian Nilai per Siswa (Manual / Impor JSON) → 3. Pratinjau & Cetak Rapor.";
+    }
 
-    // Pengaturan visibilitas field Identitas
-    const fieldJenjang = document.getElementById("fieldJenjangSetup");
-    if (fieldJenjang) fieldJenjang.style.display = isMapel ? "flex" : "none";
+    const toggleEl = function (id, show, displayType) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = show ? (displayType || "flex") : "none";
+    };
 
-    document.getElementById("fieldMataPelajaran").style.display = isMapel ? "flex" : "none";
-    document.getElementById("fieldNamaGuru").style.display = isMapel ? "flex" : "none";
-    document.getElementById("fieldNipGuru").style.display = isMapel ? "flex" : "none";
-    document.getElementById("fieldNamaWali").style.display = isMapel ? "none" : "flex";
-    document.getElementById("fieldNipWali").style.display = isMapel ? "none" : "flex";
+    toggleEl("fieldJenjangSetup", isMapel, "flex");
+    toggleEl("fieldMataPelajaran", isMapel, "flex");
+    toggleEl("fieldNamaGuru", isMapel, "flex");
+    toggleEl("fieldNipGuru", isMapel, "flex");
+    toggleEl("fieldNamaWali", !isMapel, "flex");
+    toggleEl("fieldNipWali", !isMapel, "flex");
 
-    document.getElementById("sectionBobotMapel").style.display = isMapel ? "block" : "none";
-    document.getElementById("fieldBobotTP").style.display = isMapel ? "flex" : "none";
-    document.getElementById("fieldBobotSTS").style.display = isMapel ? "flex" : "none";
-    document.getElementById("fieldBobotSAS").style.display = isMapel ? "flex" : "none";
+    toggleEl("sectionBobotMapel", isMapel, "block");
+    toggleEl("fieldBobotTP", isMapel, "flex");
+    toggleEl("fieldBobotSTS", isMapel, "flex");
+    toggleEl("fieldBobotSAS", isMapel, "flex");
 
-    document.getElementById("masterMapelSection").style.display = isMapel ? "block" : "none";
-    document.getElementById("masterWaliSection").style.display = isMapel ? "none" : "block";
-    document.getElementById("panelKeterampilanMapelConfig").style.display = isMapel ? "block" : "none";
+    toggleEl("masterMapelSection", isMapel, "block");
+    toggleEl("masterWaliSection", !isMapel, "block");
+    toggleEl("panelKeterampilanMapelConfig", isMapel, "block");
 
-    // Navigasi Tab: Wali Kelas tepat 3 menu (Identitas Sekolah, Nilai per Siswa, Pratinjau & Cetak)
     const navBtn1 = document.getElementById("navBtn1");
     const navBtn2 = document.getElementById("navBtn2");
     const navBtn3 = document.getElementById("navBtn3");
     const navBtn5 = document.getElementById("navBtn5");
 
     if (isMapel) {
-      navBtn1.textContent = "1. Pengaturan & Identitas";
-      navBtn2.textContent = "2. Siswa & TP Mapel";
-      navBtn3.style.display = "inline-block";
-      navBtn3.textContent = "3. Input Nilai (Grid)";
-      navBtn5.textContent = "4. Pratinjau & Cetak";
+      if (navBtn1) navBtn1.textContent = "1. Pengaturan & Identitas";
+      if (navBtn2) navBtn2.textContent = "2. Siswa & TP Mapel";
+      if (navBtn3) {
+        navBtn3.style.display = "inline-block";
+        navBtn3.textContent = "3. Input Nilai (Grid)";
+      }
+      if (navBtn5) navBtn5.textContent = "4. Pratinjau & Cetak";
     } else {
-      navBtn1.textContent = "1. Identitas Sekolah";
-      navBtn2.textContent = "2. Nilai & Data per Siswa";
-      navBtn3.style.display = "none";
-      navBtn5.textContent = "3. Pratinjau & Cetak Rapor";
+      if (navBtn1) navBtn1.textContent = "1. Identitas Sekolah";
+      if (navBtn2) navBtn2.textContent = "2. Nilai & Data per Siswa";
+      if (navBtn3) navBtn3.style.display = "none";
+      if (navBtn5) navBtn5.textContent = "3. Pratinjau & Cetak Rapor";
       if (activeTabId === "tab-nilai" || activeTabId === "tab-deskripsi") {
         switchTab("tab-master", navBtn2);
       }
     }
 
-    document.getElementById("judulTabIdentitas").textContent = isMapel
-      ? "Identitas Satuan Pendidikan & Guru Mata Pelajaran"
-      : "Identitas Sekolah & Wali Kelas";
+    const elJudulId = document.getElementById("judulTabIdentitas");
+    if (elJudulId) {
+      elJudulId.textContent = isMapel
+        ? "Identitas Satuan Pendidikan & Guru Mata Pelajaran"
+        : "Identitas Sekolah & Wali Kelas";
+    }
 
     const banner = document.getElementById("activeContextBanner");
-    banner.classList.toggle("wali-theme", !isMapel);
-    document.getElementById("ctxRoleBadge").textContent = isMapel ? "[GURU MAPEL]" : "[WALI KELAS]";
-    document.getElementById("ctxSekolah").textContent = sekolah;
-    document.getElementById("ctxKelas").textContent = kls || "(Belum diisi)";
-    document.getElementById("ctxMapelWrapper").style.display = isMapel ? "inline" : "none";
-    document.getElementById("ctxMapel").textContent = ws().identitas.mataPelajaran || "-";
-    document.getElementById("ctxPeriode").textContent = periodeText || "-";
-    document.getElementById("ctxPJ").textContent = isMapel
-      ? (ws().identitas.namaGuru || "-")
-      : (ws().identitas.namaWali || prof.namaGuru || "-");
+    if (banner) banner.classList.toggle("wali-theme", !isMapel);
+    const setTxt = function (id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    setTxt("ctxRoleBadge", isMapel ? "[GURU MAPEL]" : "[WALI KELAS]");
+    setTxt("ctxSekolah", sekolah);
+    setTxt("ctxKelas", kls || "(Belum diisi)");
+    toggleEl("ctxMapelWrapper", isMapel, "inline");
+    setTxt("ctxMapel", ident.mataPelajaran || "-");
+    setTxt("ctxPeriode", periodeText || "-");
+    setTxt("ctxPJ", isMapel ? (ident.namaGuru || "-") : (ident.namaWali || prof.namaGuru || "-"));
+  }
+
+  function bindNavTabsSafely() {
+    document.querySelectorAll("#mainNavTabs button[data-tab]").forEach(function (btn) {
+      if (!btn.dataset.boundClick) {
+        btn.dataset.boundClick = "1";
+        btn.addEventListener("click", function () {
+          switchTab(btn.getAttribute("data-tab"), btn);
+        });
+      }
+    });
   }
 
   function switchTab(tabId, btnEl) {
     activeTabId = tabId;
-    document.querySelectorAll("#mainNavTabs button").forEach(function (b) { b.classList.remove("active"); });
-    if (btnEl) btnEl.classList.add("active");
-    else {
+    document.querySelectorAll("#mainNavTabs button").forEach(function (b) {
+      b.classList.remove("active");
+    });
+    if (btnEl) {
+      btnEl.classList.add("active");
+    } else {
       const targetBtn = document.querySelector('#mainNavTabs button[data-tab="' + tabId + '"]');
       if (targetBtn) targetBtn.classList.add("active");
     }
-    document.querySelectorAll("#raporWorkspace main > .panel").forEach(function (p) { p.classList.remove("active"); });
+
+    document.querySelectorAll("#raporWorkspace main > .panel").forEach(function (p) {
+      p.classList.remove("active");
+    });
     const targetPanel = document.getElementById(tabId);
     if (targetPanel) targetPanel.classList.add("active");
 
+    if (tabId === "tab-setup") renderIdentitas();
     if (tabId === "tab-master") renderMaster();
-    if (tabId === "tab-nilai") renderGridNilai();
+    if (tabId === "tab-nilai" && typeof renderGridNilai === "function") renderGridNilai();
     if (tabId === "tab-cetak") renderCetak();
   }
 
+  /* =========================================================
+     2. IDENTITAS SEKOLAH & PENANGGUNG JAWAB
+     ========================================================= */
   function renderIdentitas() {
-    const d = ws().identitas;
-    const b = ws().bobot;
-    const p = ws().predikat;
+    const d = ws().identitas || {};
+    const b = ws().bobot || { tp: 40, sts: 30, sas: 30, kktp: 75 };
+    const p = ws().predikat || { a: 88, b: 78, c: 70 };
     const isMapel = rootState.activeRole === "mapel";
-    const prof = rootState.portalData.profilGuru || createDefaultProfilGuru();
+    const prof = (rootState.portalData && rootState.portalData.profilGuru) ? rootState.portalData.profilGuru : {};
 
-    document.getElementById("id_jenjang").value = d.jenjang || prof.jenjang || "SMA";
-    document.getElementById("id_namaSekolah").value = d.namaSekolah || prof.namaSekolah || "";
-    document.getElementById("id_npsn").value = d.npsn || prof.npsn || "";
-    document.getElementById("id_alamatSekolah").value = d.alamatSekolah || prof.alamatSekolah || "";
-    document.getElementById("id_tahunPelajaran").value = d.tahunPelajaran || prof.tahunPelajaran || "";
-    document.getElementById("id_semester").value = d.semester || prof.semester || "Ganjil";
-    document.getElementById("id_tanggalRapor").value = d.tanggalRapor || prof.tanggalRapor || "";
+    const setVal = function (id, val) {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    };
+
+    setVal("id_jenjang", d.jenjang || prof.jenjang || "SMA");
+    setVal("id_namaSekolah", d.namaSekolah || prof.namaSekolah || "");
+    setVal("id_npsn", d.npsn || prof.npsn || "");
+    setVal("id_alamatSekolah", d.alamatSekolah || prof.alamatSekolah || "");
+    setVal("id_tahunPelajaran", d.tahunPelajaran || prof.tahunPelajaran || "");
+    setVal("id_semester", d.semester || prof.semester || "Ganjil");
+    setVal("id_tanggalRapor", d.tanggalRapor || prof.tanggalRapor || "");
 
     if (isMapel) {
-      populateMapelClassDropdowns();
+      if (typeof populateMapelClassDropdowns === "function") populateMapelClassDropdowns();
     } else {
       const inpK = document.getElementById("id_kelas");
       if (inpK) {
@@ -6199,26 +6248,25 @@
       }
     }
 
-    document.getElementById("id_namaKepsek").value = d.namaKepsek || prof.namaKepsek || "";
-    document.getElementById("id_nipKepsek").value = d.nipKepsek || prof.nipKepsek || "";
+    setVal("id_namaKepsek", d.namaKepsek || prof.namaKepsek || "");
+    setVal("id_nipKepsek", d.nipKepsek || prof.nipKepsek || "");
 
-    document.getElementById("b_kktp").value = b.kktp;
-    document.getElementById("p_a").value = p.a;
-    document.getElementById("p_b").value = p.b;
-    document.getElementById("p_c").value = p.c;
+    setVal("b_kktp", b.kktp);
+    setVal("p_a", p.a);
+    setVal("p_b", p.b);
+    setVal("p_c", p.c);
 
     if (isMapel) {
-      document.getElementById("id_mataPelajaran").value = d.mataPelajaran || prof.mataPelajaran || "";
-      document.getElementById("id_namaGuru").value = d.namaGuru || prof.namaGuru || "";
-      document.getElementById("id_nipGuru").value = d.nipGuru || prof.nipGuru || "";
-      document.getElementById("b_tp").value = b.tp;
-      document.getElementById("b_sts").value = b.sts;
-      document.getElementById("b_sas").value = b.sas;
-      const aspekInp = document.getElementById("mapelAspekKeterampilanInput");
-      if (aspekInp) aspekInp.value = ws().aspekKeterampilanManual || "";
+      setVal("id_mataPelajaran", d.mataPelajaran || prof.mataPelajaran || "");
+      setVal("id_namaGuru", d.namaGuru || prof.namaGuru || "");
+      setVal("id_nipGuru", d.nipGuru || prof.nipGuru || "");
+      setVal("b_tp", b.tp);
+      setVal("b_sts", b.sts);
+      setVal("b_sas", b.sas);
+      setVal("mapelAspekKeterampilanInput", ws().aspekKeterampilanManual || "");
     } else {
-      document.getElementById("id_namaWali").value = d.namaWali !== undefined ? d.namaWali : (prof.namaGuru || "");
-      document.getElementById("id_nipWali").value = d.nipWali !== undefined ? d.nipWali : "";
+      setVal("id_namaWali", d.namaWali !== undefined ? d.namaWali : (prof.namaGuru || ""));
+      setVal("id_nipWali", d.nipWali !== undefined ? d.nipWali : "");
     }
   }
 
@@ -6227,48 +6275,53 @@
     const b = ws().bobot;
     const p = ws().predikat;
     const isMapel = rootState.activeRole === "mapel";
-    const prof = rootState.portalData.profilGuru;
+    const prof = rootState.portalData.profilGuru || {};
 
-    d.jenjang = document.getElementById("id_jenjang").value;
-    d.namaSekolah = document.getElementById("id_namaSekolah").value;
-    d.npsn = document.getElementById("id_npsn").value;
-    d.alamatSekolah = document.getElementById("id_alamatSekolah").value;
-    d.tahunPelajaran = document.getElementById("id_tahunPelajaran").value;
-    d.semester = document.getElementById("id_semester").value;
-    d.tanggalRapor = document.getElementById("id_tanggalRapor").value;
+    const getVal = function (id, fallback) {
+      const el = document.getElementById(id);
+      return el ? el.value : (fallback || "");
+    };
+
+    d.jenjang = getVal("id_jenjang", "SMA");
+    d.namaSekolah = getVal("id_namaSekolah", "");
+    d.npsn = getVal("id_npsn", "");
+    d.alamatSekolah = getVal("id_alamatSekolah", "");
+    d.tahunPelajaran = getVal("id_tahunPelajaran", "");
+    d.semester = getVal("id_semester", "Ganjil");
+    d.tanggalRapor = getVal("id_tanggalRapor", "");
     prof.tanggalRapor = d.tanggalRapor;
 
     if (isMapel) {
       const selK = document.getElementById("id_kelas_select");
-      const chosenK = (selK && selK.value) ? selK.value : (document.getElementById("id_kelas").value || "");
+      const chosenK = (selK && selK.value) ? selK.value : getVal("id_kelas", "");
       d.kelas = chosenK;
       if (chosenK) prof.kelasAktifMapel = chosenK;
     } else {
-      d.kelas = document.getElementById("id_kelas").value;
+      d.kelas = getVal("id_kelas", "");
       if (d.kelas) prof.kelasWali = d.kelas;
     }
 
-    d.namaKepsek = document.getElementById("id_namaKepsek").value;
-    d.nipKepsek = document.getElementById("id_nipKepsek").value;
+    d.namaKepsek = getVal("id_namaKepsek", "");
+    d.nipKepsek = getVal("id_nipKepsek", "");
 
-    b.kktp = Number(document.getElementById("b_kktp").value) || 75;
-    p.a = Number(document.getElementById("p_a").value) || 88;
-    p.b = Number(document.getElementById("p_b").value) || 78;
-    p.c = Number(document.getElementById("p_c").value) || 70;
+    b.kktp = Number(getVal("b_kktp", 75)) || 75;
+    p.a = Number(getVal("p_a", 88)) || 88;
+    p.b = Number(getVal("p_b", 78)) || 78;
+    p.c = Number(getVal("p_c", 70)) || 70;
 
     if (isMapel) {
-      d.mataPelajaran = document.getElementById("id_mataPelajaran").value;
-      d.namaGuru = document.getElementById("id_namaGuru").value;
-      d.nipGuru = document.getElementById("id_nipGuru").value;
-      b.tp = Number(document.getElementById("b_tp").value) || 0;
-      b.sts = Number(document.getElementById("b_sts").value) || 0;
-      b.sas = Number(document.getElementById("b_sas").value) || 0;
+      d.mataPelajaran = getVal("id_mataPelajaran", "");
+      d.namaGuru = getVal("id_namaGuru", "");
+      d.nipGuru = getVal("id_nipGuru", "");
+      b.tp = Number(getVal("b_tp", 0)) || 0;
+      b.sts = Number(getVal("b_sts", 0)) || 0;
+      b.sas = Number(getVal("b_sas", 0)) || 0;
       prof.mataPelajaran = d.mataPelajaran;
       prof.namaGuru = d.namaGuru;
       prof.nipGuru = d.nipGuru;
     } else {
-      d.namaWali = document.getElementById("id_namaWali").value;
-      d.nipWali = document.getElementById("id_nipWali").value;
+      d.namaWali = getVal("id_namaWali", "");
+      d.nipWali = getVal("id_nipWali", "");
     }
 
     prof.jenjang = d.jenjang;
@@ -6282,32 +6335,36 @@
 
     applyRoleUI();
     if (shouldPersist) {
-      persistToStorage();
-      updateLandingSummary();
+      if (typeof persistToStorage === "function") persistToStorage();
+      if (typeof updateLandingSummary === "function") updateLandingSummary();
     }
   }
 
   /* =========================================================
-     MENU 2 WALI KELAS: PENGISIAN GRID PER SISWA & IMPOR JSON
+     3. GRID INPUT PER SISWA (WALI KELAS) & DATA MASTER (MAPEL)
      ========================================================= */
   function renderMaster() {
     const isMapel = rootState.activeRole === "mapel";
     if (isMapel) {
       const tbTP = document.getElementById("tbodyTP");
       const listTP = ws().daftarTP || [];
-      tbTP.innerHTML = listTP.length === 0
-        ? '<tr><td colspan="3" style="text-align:center; color:#64748b;">Belum ada Tujuan Pembelajaran (TP). Tambahkan TP di atas.</td></tr>'
-        : listTP.map(function (tp, i) {
-            return '<tr><td><strong>' + escapeHtml(tp.kode) + '</strong></td><td>' + escapeHtml(tp.deskripsi) + '</td><td><button type="button" class="btn btn-danger btn-mini" onclick="delTP(' + i + ')">Hapus</button></td></tr>';
-          }).join("");
+      if (tbTP) {
+        tbTP.innerHTML = listTP.length === 0
+          ? '<tr><td colspan="3" style="text-align:center; color:#64748b;">Belum ada Tujuan Pembelajaran (TP). Tambahkan TP di atas.</td></tr>'
+          : listTP.map(function (tp, i) {
+              return '<tr><td><strong>' + escapeHtml(tp.kode) + '</strong></td><td>' + escapeHtml(tp.deskripsi) + '</td><td><button type="button" class="btn btn-danger btn-mini" onclick="delTP(' + i + ')">Hapus</button></td></tr>';
+            }).join("");
+      }
 
       const tbS = document.getElementById("tbodySiswa");
       const listSiswa = ws().siswa || [];
-      tbS.innerHTML = listSiswa.length === 0
-        ? '<tr><td colspan="5" style="text-align:center; color:#64748b;">Belum ada data siswa pada kelas ini.</td></tr>'
-        : listSiswa.map(function (s, i) {
-            return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(s.nisn) + '</td><td>' + escapeHtml(s.nama) + '</td><td>' + escapeHtml(s.jk) + '</td><td><button type="button" class="btn btn-danger btn-mini" onclick="delSiswa(' + i + ')">Hapus</button></td></tr>';
-          }).join("");
+      if (tbS) {
+        tbS.innerHTML = listSiswa.length === 0
+          ? '<tr><td colspan="5" style="text-align:center; color:#64748b;">Belum ada data siswa pada kelas ini.</td></tr>'
+          : listSiswa.map(function (s, i) {
+              return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(s.nisn) + '</td><td>' + escapeHtml(s.nama) + '</td><td>' + escapeHtml(s.jk) + '</td><td><button type="button" class="btn btn-danger btn-mini" onclick="delSiswa(' + i + ')">Hapus</button></td></tr>';
+            }).join("");
+      }
     } else {
       renderWaliPerSiswaWorkspace();
     }
@@ -6320,7 +6377,7 @@
 
     const students = rootState.waliData.siswa || [];
     if (students.length === 0) {
-      dropdown.innerHTML = '<option value="">-- Belum ada siswa (Tambahkan di bawah atau Impor JSON) --</option>';
+      dropdown.innerHTML = '<option value="">-- Belum ada siswa (Tambahkan di atas atau Impor JSON) --</option>';
       container.innerHTML = '<div class="section-card" style="text-align:center; color:#64748b; padding:28px;">Belum ada data siswa pada kelas perwalian. Tambahkan nama siswa melalui form di atas atau impor file JSON dari Guru Mapel.</div>';
       return;
     }
@@ -6339,25 +6396,34 @@
     const mapels = rootState.waliData.daftarMapelWali || [];
     const sk = s.sikap || { spiritual: "B", sosial: "B", disiplin: "B", kerjasama: "B", catatan: "" };
     const kh = s.kehadiran || { sakit: 0, izin: 0, alpa: 0 };
-    const eksList = normalizeEkskulList(s.ekskul);
+    const eksList = typeof normalizeEkskulList === "function" ? normalizeEkskulList(s.ekskul) : (s.ekskul || []);
     s.ekskul = eksList;
     const sikapOpts = ["SB", "B", "C", "K"];
     const predEksOpts = ["Sangat Baik", "Baik", "Cukup", "Perlu Bimbingan"];
+    const kelompokOpts = [
+      { val: "A", label: "Kelompok A" },
+      { val: "B", label: "Kelompok B" },
+      { val: "C", label: "Kelompok C" }
+    ];
 
-    // 1. Grid Pengetahuan & Keterampilan per Mapel untuk Siswa Terpilih
-    let mapelRowsHtml = mapels.map(function (m, mIdx) {
+    const mapelRowsHtml = mapels.map(function (m, mIdx) {
       const nPng = Number((s.nilaiWali && s.nilaiWali[m.kode]) || 0);
       const pPng = predikatHuruf(nPng);
-      const kObj = getStudentKetObject(s, m.kode);
       const nKtr = nilaiKeterampilan(s, m.kode);
       const pKtr = predikatHuruf(nKtr);
       const isImp = m.statusImpor === "diimpor";
+      const kelAktif = String(m.kelompok || "A").toUpperCase();
 
       return '<tr>' +
         '<td style="text-align:center;">' + (mIdx + 1) + '</td>' +
         '<td>' +
           '<strong>' + escapeHtml(m.nama) + '</strong> <span style="font-size:0.75rem; color:#64748b;">(' + escapeHtml(m.kode) + ')</span>' +
           '<div style="margin-top:4px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">' +
+            '<select style="padding:2px 6px; font-size:0.72rem;" onchange="updMapelKelompokWali(' + mIdx + ', this.value)">' +
+              kelompokOpts.map(function (ko) {
+                return '<option value="' + ko.val + '"' + (kelAktif === ko.val ? ' selected' : '') + '>' + ko.label + '</option>';
+              }).join("") +
+            '</select>' +
             '<span class="status-badge ' + (isImp ? "status-imported" : "status-pending") + '" style="font-size:0.68rem;">' + (isImp ? "✓ JSON Diimpor" : "Manual") + '</span>' +
             '<label class="btn btn-outline btn-mini" style="cursor:pointer; padding:2px 7px; font-size:0.7rem;">📥 Impor JSON Mapel<input type="file" accept=".json" style="display:none" onchange="importSingleMapelForColumn(event, \'' + escapeJsStr(m.kode) + '\')" /></label>' +
           '</div>' +
@@ -6370,8 +6436,7 @@
       '</tr>';
     }).join("");
 
-    // 2. Grid Ekstrakurikuler untuk Siswa Terpilih
-    let eksRowsHtml = eksList.length === 0
+    const eksRowsHtml = eksList.length === 0
       ? '<tr><td colspan="4" style="text-align:center; color:#64748b;">Belum ada ekstrakurikuler untuk siswa ini. Klik <strong>+ Tambah Ekskul</strong> di atas.</td></tr>'
       : eksList.map(function (ex, eIdx) {
           return '<tr>' +
@@ -6396,13 +6461,17 @@
         '<button type="button" class="btn btn-accent btn-mini" onclick="previewCetakSiswaIni(' + sIdx + ')">🖨️ Pratinjau &amp; Cetak Rapor Siswa Ini →</button>' +
       '</div>' +
 
-      // GRID 1 & 2: PENGETAHUAN & KETERAMPILAN PER MAPEL
       '<div class="section-card">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' +
           '<h3 class="sub" style="margin:0;">1. Nilai Pengetahuan &amp; Keterampilan per Mata Pelajaran</h3>' +
           '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
-            '<input id="waliPerSiswaNewMapelKode" placeholder="Kode (mis. EKO)" style="width:115px; padding:5px 8px; font-size:0.8rem;" />' +
-            '<input id="waliPerSiswaNewMapelNama" placeholder="Tambah Mapel Manual..." style="width:200px; padding:5px 8px; font-size:0.8rem;" />' +
+            '<select id="waliPerSiswaNewMapelKel" style="padding:5px 8px; font-size:0.8rem;">' +
+              '<option value="A">Kelompok A</option>' +
+              '<option value="B">Kelompok B</option>' +
+              '<option value="C">Kelompok C</option>' +
+            '</select>' +
+            '<input id="waliPerSiswaNewMapelKode" placeholder="Kode (mis. EKO)" style="width:110px; padding:5px 8px; font-size:0.8rem;" />' +
+            '<input id="waliPerSiswaNewMapelNama" placeholder="Tambah Mapel Manual..." style="width:190px; padding:5px 8px; font-size:0.8rem;" />' +
             '<button type="button" class="btn btn-outline btn-mini" onclick="addMapelFromWaliPerSiswa()">+ Tambah Mapel</button>' +
           '</div>' +
         '</div>' +
@@ -6411,7 +6480,7 @@
             '<thead>' +
               '<tr>' +
                 '<th style="width:45px; text-align:center;">No</th>' +
-                '<th>Mata Pelajaran &amp; Impor JSON</th>' +
+                '<th>Mata Pelajaran, Kelompok &amp; Impor JSON</th>' +
                 '<th style="width:110px; text-align:center;">Pengetahuan</th>' +
                 '<th style="width:70px; text-align:center;">Pred</th>' +
                 '<th style="width:110px; text-align:center;">Keterampilan</th>' +
@@ -6424,7 +6493,6 @@
         '</div>' +
       '</div>' +
 
-      // GRID 3: PENILAIAN SIKAP SISWA
       '<div class="section-card">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' +
           '<h3 class="sub" style="margin:0;">2. Penilaian Sikap Siswa</h3>' +
@@ -6446,7 +6514,6 @@
         '</div>' +
       '</div>' +
 
-      // GRID 4: EKSTRAKURIKULER
       '<div class="section-card">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' +
           '<h3 class="sub" style="margin:0;">3. Kegiatan Ekstrakurikuler</h3>' +
@@ -6460,7 +6527,6 @@
         '</div>' +
       '</div>' +
 
-      // GRID 5: KEHADIRAN & CATATAN WALI KELAS
       '<div class="section-card">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' +
           '<h3 class="sub" style="margin:0;">4. Ketidakhadiran &amp; Catatan Wali Kelas</h3>' +
@@ -6495,20 +6561,37 @@
   }
 
   function addSiswaFromWaliPerSiswa() {
-    const nisn = (document.getElementById("waliAddSiswaNisn").value || "").trim() || "-";
-    const nama = (document.getElementById("waliAddSiswaNama").value || "").trim();
-    const jk = document.getElementById("waliAddSiswaJk").value || "L";
+    const nisnEl = document.getElementById("waliAddSiswaNisn");
+    const namaEl = document.getElementById("waliAddSiswaNama");
+    const jkEl = document.getElementById("waliAddSiswaJk");
+    const nisn = (nisnEl && nisnEl.value ? nisnEl.value : "").trim() || "-";
+    const nama = (namaEl && namaEl.value ? namaEl.value : "").trim();
+    const jk = (jkEl && jkEl.value) || "L";
     if (!nama) {
       alert("Isi nama lengkap siswa terlebih dahulu.");
-      document.getElementById("waliAddSiswaNama").focus();
+      if (namaEl) namaEl.focus();
       return;
     }
     const klsDefault = rootState.waliData.identitas.kelas || "";
-    tambahSiswaBaruKeWali(nama, nisn, jk, createDefaultBiodataFields(klsDefault));
-    document.getElementById("waliAddSiswaNisn").value = "";
-    document.getElementById("waliAddSiswaNama").value = "";
+    if (typeof tambahSiswaBaruKeWali === "function") {
+      tambahSiswaBaruKeWali(nama, nisn, jk, typeof createDefaultBiodataFields === "function" ? createDefaultBiodataFields(klsDefault) : {});
+    } else {
+      rootState.waliData.siswa.push({
+        nisn: nisn,
+        nama: nama,
+        jk: jk,
+        nilaiWali: {},
+        keterampilanWali: {},
+        sikap: { spiritual: "B", sosial: "B", disiplin: "B", kerjasama: "B", catatan: "" },
+        kehadiran: { sakit: 0, izin: 0, alpa: 0 },
+        ekskul: [],
+        catatanWali: ""
+      });
+    }
+    if (nisnEl) nisnEl.value = "";
+    if (namaEl) namaEl.value = "";
     activeWaliStudentIdx = rootState.waliData.siswa.length - 1;
-    saveState("Siswa " + nama + " ditambahkan");
+    if (typeof saveState === "function") saveState("Siswa " + nama + " ditambahkan");
     renderWaliPerSiswaWorkspace();
   }
 
@@ -6519,7 +6602,7 @@
     if (!confirm("Hapus siswa " + nama + " dari daftar perwalian?")) return;
     students.splice(activeWaliStudentIdx, 1);
     activeWaliStudentIdx = Math.max(0, activeWaliStudentIdx - 1);
-    saveState("Siswa " + nama + " dihapus");
+    if (typeof saveState === "function") saveState("Siswa " + nama + " dihapus");
     renderWaliPerSiswaWorkspace();
   }
 
@@ -6527,29 +6610,43 @@
     const students = rootState.waliData.siswa || [];
     const s = students[activeWaliStudentIdx];
     if (!s) return;
-    openFormModalSiswa(getStudentSyncKey(s));
+    if (typeof openFormModalSiswa === "function" && typeof getStudentSyncKey === "function") {
+      openFormModalSiswa(getStudentSyncKey(s));
+    }
+  }
+
+  function updMapelKelompokWali(mIdx, kelVal) {
+    const m = rootState.waliData.daftarMapelWali[mIdx];
+    if (!m) return;
+    m.kelompok = kelVal || "A";
+    if (typeof saveState === "function") saveState("Kelompok mata pelajaran diperbarui");
   }
 
   function addMapelFromWaliPerSiswa() {
     const kodeInp = document.getElementById("waliPerSiswaNewMapelKode");
     const namaInp = document.getElementById("waliPerSiswaNewMapelNama");
-    const nama = (namaInp.value || "").trim();
+    const kelInp = document.getElementById("waliPerSiswaNewMapelKel");
+    const nama = (namaInp && namaInp.value ? namaInp.value : "").trim();
     if (!nama) {
       alert("Isi nama mata pelajaran terlebih dahulu.");
-      namaInp.focus();
+      if (namaInp) namaInp.focus();
       return;
     }
-    const kode = (kodeInp.value || "").trim().toUpperCase() || nama.replace(/[^A-Za-z]/g, "").slice(0, 4).toUpperCase() || "MPL";
+    const kode = (kodeInp && kodeInp.value ? kodeInp.value : "").trim().toUpperCase() || nama.replace(/[^A-Za-z]/g, "").slice(0, 4).toUpperCase() || "MPL";
+    const kelompok = (kelInp && kelInp.value) || "A";
     rootState.waliData.daftarMapelWali.push({
       kode: kode,
       nama: nama,
+      kelompok: kelompok,
       komponen: [],
       template: "menguasai capaian pembelajaran " + nama,
       statusImpor: "belum",
       guruPengampu: "-",
       waktuImpor: ""
     });
-    saveState("Mata pelajaran " + nama + " ditambahkan");
+    if (kodeInp) kodeInp.value = "";
+    if (namaInp) namaInp.value = "";
+    if (typeof saveState === "function") saveState("Mata pelajaran " + nama + " ditambahkan");
     renderWaliPerSiswaWorkspace();
   }
 
@@ -6558,40 +6655,45 @@
     if (!s) return;
     const numVal = Number(val) || 0;
     const m = (rootState.waliData.daftarMapelWali || []).find(function (item) { return item.kode === kodeMapel; });
-    if (m) m.komponen = []; // set ke mode nilai langsung agar angka manual langsung tampil
-    const kObj = getStudentKetObject(s, kodeMapel);
-    kObj.manual = numVal;
-    saveState("Nilai keterampilan diperbarui");
+    if (m) m.komponen = [];
+    if (typeof getStudentKetObject === "function") {
+      const kObj = getStudentKetObject(s, kodeMapel);
+      kObj.manual = numVal;
+    } else {
+      if (!s.keterampilanWali) s.keterampilanWali = {};
+      s.keterampilanWali[kodeMapel] = { manual: numVal };
+    }
+    if (typeof saveState === "function") saveState("Nilai keterampilan diperbarui");
     renderWaliPerSiswaWorkspace();
   }
 
   function updSikapFieldPerSiswa(sIdx, field, val) {
-    updSikapField(sIdx, field, val);
+    if (typeof updSikapField === "function") updSikapField(sIdx, field, val);
     renderWaliPerSiswaWorkspace();
   }
 
   function fillSingleSikapCatatanPerSiswa(sIdx) {
-    fillSingleSikapCatatan(sIdx);
+    if (typeof fillSingleSikapCatatan === "function") fillSingleSikapCatatan(sIdx);
     renderWaliPerSiswaWorkspace();
   }
 
   function addEkskulItemAndRefresh(sIdx) {
-    addEkskulItem(sIdx);
+    if (typeof addEkskulItem === "function") addEkskulItem(sIdx);
     renderWaliPerSiswaWorkspace();
   }
 
   function delEkskulItemAndRefresh(sIdx, eIdx) {
-    delEkskulItem(sIdx, eIdx);
+    if (typeof delEkskulItem === "function") delEkskulItem(sIdx, eIdx);
     renderWaliPerSiswaWorkspace();
   }
 
   function updKehadiranPerSiswa(sIdx, field, val) {
-    updKehadiran(sIdx, field, val);
+    if (typeof updKehadiran === "function") updKehadiran(sIdx, field, val);
     renderWaliPerSiswaWorkspace();
   }
 
   function fillSingleWaliCatatanPerSiswa(sIdx) {
-    fillSingleWaliCatatan(sIdx);
+    if (typeof fillSingleWaliCatatan === "function") fillSingleWaliCatatan(sIdx);
     renderWaliPerSiswaWorkspace();
   }
 
@@ -6604,35 +6706,42 @@
   }
 
   /* =========================================================
-     MENU 3: PRATINJAU & CETAK PER NAMA SISWA + EKSPOR WORD (.DOC)
+     4. PRATINJAU & CETAK RAPOR (K13 SESUAI CONTOH + KURIKULUM MERDEKA)
      ========================================================= */
   function renderCetak() {
     const isMapel = rootState.activeRole === "mapel";
-    const ident = ws().identitas;
+    const ident = ws().identitas || {};
     const students = ws().siswa || [];
     const sel = document.getElementById("cetakSiswaSelect");
-    const fmt = (document.getElementById("cetakKurikulumFormat") && document.getElementById("cetakKurikulumFormat").value) || "merdeka";
-    const paper = (document.getElementById("cetakPaperSize") && document.getElementById("cetakPaperSize").value) || "A4";
+    const fmtEl = document.getElementById("cetakKurikulumFormat");
+    const paperEl = document.getElementById("cetakPaperSize");
+    const fmt = (fmtEl && fmtEl.value) || "k13";
+    const paper = (paperEl && paperEl.value) || "A4";
     const paperClass = paper === "F4" ? "paper-f4" : "paper-a4";
 
-    const prevSel = sel.value !== "" ? sel.value : String(activeWaliStudentIdx || 0);
-    sel.innerHTML = students.map(function (s, i) {
-      return '<option value="' + i + '">' + (i + 1) + '. ' + escapeHtml(s.nama) + '</option>';
-    }).join("");
-    if (prevSel !== "" && students[prevSel]) {
-      sel.value = prevSel;
+    if (sel) {
+      const prevSel = sel.value !== "" ? sel.value : String(activeWaliStudentIdx || 0);
+      sel.innerHTML = students.map(function (s, i) {
+        return '<option value="' + i + '">' + (i + 1) + '. ' + escapeHtml(s.nama) + '</option>';
+      }).join("");
+      if (prevSel !== "" && students[prevSel]) {
+        sel.value = prevSel;
+      }
+      sel.style.display = "inline-block";
     }
-    sel.style.display = "inline-block";
 
     const area = document.getElementById("areaCetak");
+    if (!area) return;
+
     if (students.length === 0) {
       area.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">Belum ada data siswa untuk dicetak. Tambahkan siswa terlebih dahulu.</div>';
       return;
     }
 
-    // Hanya mencetak 1 siswa sesuai pilihan dropdown nama siswa
-    const s = students[Number(sel.value) || 0] || students[0];
-    const tglCetak = getFormattedTanggalRapor(ident);
+    const s = students[Number(sel && sel.value) || 0] || students[0];
+    const tglCetak = typeof getFormattedTanggalRapor === "function"
+      ? getFormattedTanggalRapor(ident)
+      : (ident.tanggalRapor || "-");
 
     // Aturan khusus: Jika NIP Wali Kelas kosong, tulisan "NIP." tidak dicetak sama sekali
     const nipWaliRaw = (ident.nipWali || "").trim();
@@ -6641,27 +6750,28 @@
     const nipKepsekRaw = (ident.nipKepsek || "").trim();
     const barisNipKepsekHtml = (nipKepsekRaw && nipKepsekRaw !== "-") ? ('<br/>NIP. ' + escapeHtml(nipKepsekRaw)) : '';
 
-  if (!isMapel && fmt === "k13") {
-      const kktp = Number(rootState.waliData.bobot.kktp || 70);
+    // FORMAT RAPOR KURIKULUM 2013 (B. PENGETAHUAN & C. KETERAMPILAN DENGAN KELOMPOK A, B, C)
+    if (!isMapel && fmt === "k13") {
+      const kktp = Number((rootState.waliData.bobot && rootState.waliData.bobot.kktp) || 70);
       const mapels = rootState.waliData.daftarMapelWali || [];
 
       const buildK13MetaBlock = function () {
-        return '<table class="k13-meta-table">' +
+        return '<table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:0.84rem; border:none;">' +
           '<tr>' +
-            '<td style="width:125px;">Nama Sekolah</td><td style="width:10px;">:</td><td style="width:43%;">' + escapeHtml(ident.namaSekolah || "-") + '</td>' +
-            '<td style="width:115px;">Kelas</td><td style="width:10px;">:</td><td>' + escapeHtml(ident.kelas || "-") + '</td>' +
+            '<td style="width:130px; border:none; padding:2px 4px;">Nama Sekolah</td><td style="width:10px; border:none; padding:2px 4px;">:</td><td style="width:43%; border:none; padding:2px 4px;">' + escapeHtml(ident.namaSekolah || "-") + '</td>' +
+            '<td style="width:115px; border:none; padding:2px 4px;">Kelas</td><td style="width:10px; border:none; padding:2px 4px;">:</td><td style="border:none; padding:2px 4px;">' + escapeHtml(ident.kelas || "-") + '</td>' +
           '</tr>' +
           '<tr>' +
-            '<td>Alamat</td><td>:</td><td>' + escapeHtml(ident.alamatSekolah || "-") + '</td>' +
-            '<td>Semester</td><td>:</td><td>' + escapeHtml(ident.semester || "-") + '</td>' +
+            '<td style="border:none; padding:2px 4px;">Alamat</td><td style="border:none; padding:2px 4px;">:</td><td style="border:none; padding:2px 4px;">' + escapeHtml(ident.alamatSekolah || "-") + '</td>' +
+            '<td style="border:none; padding:2px 4px;">Semester</td><td style="border:none; padding:2px 4px;">:</td><td style="border:none; padding:2px 4px;">' + escapeHtml(ident.semester || "-") + '</td>' +
           '</tr>' +
           '<tr>' +
-            '<td>Nama</td><td>:</td><td>' + escapeHtml(s.nama || "-") + '</td>' +
-            '<td>Tahun Pelajaran</td><td>:</td><td>' + escapeHtml(ident.tahunPelajaran || "-") + '</td>' +
+            '<td style="border:none; padding:2px 4px;">Nama</td><td style="border:none; padding:2px 4px;">:</td><td style="border:none; padding:2px 4px;">' + escapeHtml(s.nama || "-") + '</td>' +
+            '<td style="border:none; padding:2px 4px;">Tahun Pelajaran</td><td style="border:none; padding:2px 4px;">:</td><td style="border:none; padding:2px 4px;">' + escapeHtml(ident.tahunPelajaran || "-") + '</td>' +
           '</tr>' +
           '<tr>' +
-            '<td>Nomor Induk/NISN</td><td>:</td><td>' + escapeHtml(s.nisn || "-") + '</td>' +
-            '<td colspan="3"></td>' +
+            '<td style="border:none; padding:2px 4px;">Nomor Induk/NISN</td><td style="border:none; padding:2px 4px;">:</td><td style="border:none; padding:2px 4px;">' + escapeHtml(s.nisn || "-") + '</td>' +
+            '<td colspan="3" style="border:none;"></td>' +
           '</tr>' +
         '</table>';
       };
@@ -6671,7 +6781,6 @@
         const judulBagian = isKet ? "C. KETERAMPILAN" : "B. PENGETAHUAN";
         const kolomJudul = isKet ? "Keterampilan" : "Pengetahuan";
 
-        // Pengelompokan mata pelajaran ke Kelompok A, B, C (jika mapel belum punya kelompok, otomatis masuk Kelompok A)
         const groups = { A: [], B: [], C: [] };
         mapels.forEach(function (m) {
           const grpRaw = String(m.kelompok || "A").toUpperCase();
@@ -6682,23 +6791,24 @@
         const renderGroupRows = function (kodeKel, labelKel) {
           const items = groups[kodeKel] || [];
           if (items.length === 0) return "";
-          let html = '<tr class="k13-group-row"><td colspan="5">' + labelKel + '</td></tr>';
+          let html = '<tr><td colspan="5" style="border:1px solid #334155; padding:5px 7px; font-weight:700; background:#f8fafc;">' + labelKel + '</td></tr>';
           items.forEach(function (m, idx) {
             const nilai = isKet
               ? nilaiKeterampilan(s, m.kode)
               : Number((s.nilaiWali && s.nilaiWali[m.kode]) || 0);
             const pred = predikatHuruf(nilai);
+            const predLabel = pred === "A" ? "sangat baik" : (pred === "B" ? "baik" : "cukup");
             const desk = (s.deskripsiMapel && s.deskripsiMapel[m.kode] && s.deskripsiMapel[m.kode][modeAspek])
               || (isKet
-                  ? ("Memiliki penguasaan keterampilan " + (pred === "A" ? "sangat baik" : pred === "B" ? "baik" : "cukup") + ", terutama dalam " + (m.template || ("menerapkan capaian " + m.nama)) + ".")
-                  : ("Memiliki penguasaan pengetahuan yang " + (pred === "A" ? "sangat baik" : pred === "B" ? "baik" : "cukup") + ", terutama dalam " + (m.template || ("memahami materi " + m.nama)) + "."));
+                  ? ("Memiliki penguasaan keterampilan " + predLabel + ", terutama dalam " + (m.template || ("menerapkan capaian " + m.nama)) + ".")
+                  : ("Memiliki penguasaan pengetahuan yang " + predLabel + ", terutama dalam " + (m.template || ("memahami materi " + m.nama)) + "."));
 
             html += '<tr>' +
-              '<td style="width:38px; text-align:center;">' + (idx + 1) + '</td>' +
-              '<td style="width:165px;">' + escapeHtml(m.nama) + '</td>' +
-              '<td style="width:58px; text-align:center;">' + nilai + '</td>' +
-              '<td style="width:68px; text-align:center;">' + pred + '</td>' +
-              '<td>' + escapeHtml(desk) + '</td>' +
+              '<td style="width:38px; text-align:center; border:1px solid #334155; padding:5px 7px;">' + (idx + 1) + '</td>' +
+              '<td style="width:170px; border:1px solid #334155; padding:5px 7px;">' + escapeHtml(m.nama) + '</td>' +
+              '<td style="width:58px; text-align:center; border:1px solid #334155; padding:5px 7px; font-weight:700;">' + nilai + '</td>' +
+              '<td style="width:68px; text-align:center; border:1px solid #334155; padding:5px 7px; font-weight:700;">' + pred + '</td>' +
+              '<td style="border:1px solid #334155; padding:5px 7px; line-height:1.35;">' + escapeHtml(desk) + '</td>' +
             '</tr>';
           });
           return html;
@@ -6709,48 +6819,46 @@
           renderGroupRows("B", "Kelompok B") +
           renderGroupRows("C", "Kelompok C");
 
-        return '<div class="k13-section-heading">' + judulBagian + '</div>' +
-          '<div class="k13-kkm-line">Kriteria Ketuntasan Minimal = ' + kktp + '</div>' +
-          '<table class="k13-grade-table">' +
+        return '<div style="font-weight:800; font-size:0.92rem; margin-top:6px; margin-bottom:2px;">' + judulBagian + '</div>' +
+          '<div style="font-weight:700; font-size:0.84rem; margin-bottom:6px;">Kriteria Ketuntasan Minimal = ' + kktp + '</div>' +
+          '<table style="width:100%; border-collapse:collapse; font-size:0.82rem; margin-bottom:14px;">' +
             '<thead>' +
               '<tr>' +
-                '<th rowspan="2" style="width:38px; vertical-align:middle;">No</th>' +
-                '<th rowspan="2" style="width:165px; vertical-align:middle;">Mata Pelajaran</th>' +
-                '<th colspan="3">' + kolomJudul + '</th>' +
+                '<th rowspan="2" style="width:38px; border:1px solid #334155; background:#f1f5f9; padding:5px; text-align:center; vertical-align:middle;">No</th>' +
+                '<th rowspan="2" style="width:170px; border:1px solid #334155; background:#f1f5f9; padding:5px; text-align:center; vertical-align:middle;">Mata Pelajaran</th>' +
+                '<th colspan="3" style="border:1px solid #334155; background:#f1f5f9; padding:5px; text-align:center;">' + kolomJudul + '</th>' +
               '</tr>' +
               '<tr>' +
-                '<th style="width:58px;">Nilai</th>' +
-                '<th style="width:68px;">Predikat</th>' +
-                '<th>Deskripsi</th>' +
+                '<th style="width:58px; border:1px solid #334155; background:#f1f5f9; padding:5px; text-align:center;">Nilai</th>' +
+                '<th style="width:68px; border:1px solid #334155; background:#f1f5f9; padding:5px; text-align:center;">Predikat</th>' +
+                '<th style="border:1px solid #334155; background:#f1f5f9; padding:5px; text-align:center;">Deskripsi</th>' +
               '</tr>' +
             '</thead>' +
-            '<tbody>' + (rowsHtml || '<tr><td colspan="5" style="text-align:center;">Belum ada data mata pelajaran.</td></tr>') + '</tbody>' +
+            '<tbody>' + (rowsHtml || '<tr><td colspan="5" style="text-align:center; border:1px solid #334155; padding:8px;">Belum ada data mata pelajaran.</td></tr>') + '</tbody>' +
           '</table>';
       };
 
-      const nipWaliK13 = (ident.nipWali || "").trim();
-      const waliSignHtml = '<div class="k13-ttd-wali">' +
+      const waliSignHtml = '<div style="width:42%; margin-left:auto; margin-top:14px; font-size:0.84rem; line-height:1.45;">' +
         '<div>' + escapeHtml(tglCetak) + '</div>' +
         '<div>Wali Kelas,</div>' +
         '<div style="height:48px;"></div>' +
-        '<div><strong>' + escapeHtml(ident.namaWali || "-") + '</strong>' +
-        (nipWaliK13 ? ('<br/>NIP. ' + escapeHtml(nipWaliK13)) : '') +
-        '</div>' +
+        '<div><strong>' + escapeHtml(ident.namaWali || "-") + '</strong>' + barisNipWaliHtml + '</div>' +
       '</div>';
 
       area.innerHTML =
-        '<div class="k13-sheet ' + paperClass + '">' +
+        '<div class="rapor-sheet ' + paperClass + '" style="background:#fff; color:#000; font-family:\'Calibri\',\'Segoe UI\',Arial,sans-serif; margin-bottom:18px;">' +
           buildK13MetaBlock() +
           buildK13AspectTable("pengetahuan") +
           waliSignHtml +
         '</div>' +
-        '<div class="k13-sheet ' + paperClass + ' k13-page-break">' +
+        '<div class="rapor-sheet ' + paperClass + '" style="background:#fff; color:#000; font-family:\'Calibri\',\'Segoe UI\',Arial,sans-serif; page-break-before:always; break-before:page;">' +
           buildK13MetaBlock() +
           buildK13AspectTable("keterampilan") +
         '</div>';
       return;
     }
 
+    // FORMAT RAPOR KURIKULUM MERDEKA
     if (!isMapel && fmt === "merdeka") {
       const mapels = rootState.waliData.daftarMapelWali || [];
       const kh = s.kehadiran || { sakit: 0, izin: 0, alpa: 0 };
@@ -6766,12 +6874,14 @@
         '</tr>';
       }).join("");
 
-      const eksList = normalizeEkskulList(s.ekskul);
+      const eksList = typeof normalizeEkskulList === "function" ? normalizeEkskulList(s.ekskul) : (s.ekskul || []);
       const eksRows = eksList.length > 0
         ? eksList.map(function (ex, exIdx) {
             return '<tr><td style="text-align:center;">' + (exIdx + 1) + '</td><td>' + escapeHtml(ex.kegiatan || "-") + '</td><td style="text-align:center;">' + escapeHtml(ex.predikat || "Baik") + '</td><td>' + escapeHtml(ex.keterangan || "-") + '</td></tr>';
           }).join("")
         : '<tr><td style="text-align:center;">1</td><td>-</td><td style="text-align:center;">-</td><td>Belum ada kegiatan ekstrakurikuler</td></tr>';
+
+      const catWaliAuto = typeof catatanWaliOtomatis === "function" ? catatanWaliOtomatis(s) : "-";
 
       area.innerHTML = '<div class="km-pdf-sheet ' + paperClass + '">' +
         '<div class="km-pdf-title">LAPORAN HASIL BELAJAR (RAPOR)</div>' +
@@ -6830,7 +6940,7 @@
 
         '<div class="km-pdf-catatan-box">' +
           '<div style="background:#f1f5f9; border-bottom:1px solid #000; padding:4px 8px; font-weight:700; font-size:0.83rem;">Catatan Wali Kelas</div>' +
-          '<div class="km-pdf-catatan-body">' + escapeHtml(s.catatanWali || catatanWaliOtomatis(s)) + '</div>' +
+          '<div class="km-pdf-catatan-body">' + escapeHtml(s.catatanWali || catWaliAuto) + '</div>' +
         '</div>' +
 
         '<div class="km-pdf-ttd-top">' +
@@ -6844,8 +6954,8 @@
       return;
     }
 
-    // Mode Guru Mapel
-    const na = nilaiAkhirMapel(s);
+    // MODE GURU MAPEL
+    const na = typeof nilaiAkhirMapel === "function" ? nilaiAkhirMapel(s) : 0;
     const pred = predikatHuruf(na);
     area.innerHTML = '<div class="rapor-sheet ' + paperClass + '">' +
       '<div class="rapor-title"><h3>REKAP NILAI MATA PELAJARAN</h3><div>' + escapeHtml(ident.namaSekolah || "Satuan Pendidikan") + (ident.tahunPelajaran ? ' • TP ' + escapeHtml(ident.tahunPelajaran) + ' (' + escapeHtml(ident.semester || "-") + ')' : '') + '</div></div>' +
@@ -6877,12 +6987,8 @@
         'table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }' +
         'th, td { border: 1px solid #000; padding: 5px 7px; font-size: 10pt; }' +
         'th { background: #f1f5f9; font-weight: bold; text-align: center; }' +
-        '.k13-photo-meta td, .km-pdf-meta td { border: none !important; padding: 2px 4px; }' +
-        '.rapor-title, .km-pdf-title { text-align: center; font-weight: bold; font-size: 13pt; margin-bottom: 10px; }' +
-        '.k13-photo-section-title { font-weight: bold; margin-top: 8px; margin-bottom: 4px; }' +
-        '.km-pdf-catatan-box { border: 1px solid #000; padding: 6px; margin-bottom: 12px; }' +
       '</style></head>' +
-      '<body>' + area.innerHTML + '</body></html>';
+      '<body>' + (area ? area.innerHTML : '') + '</body></html>';
 
     const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -6893,10 +6999,21 @@
     link.click();
     document.body.removeChild(link);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    showToast("Rapor " + s.nama + " berhasil diunduh sebagai file Word (.doc)");
+    if (typeof showToast === "function") {
+      showToast("Rapor " + s.nama + " berhasil diunduh sebagai file Word (.doc)");
+    }
   }
 
   function renderAll() {
+    bindNavTabsSafely();
+    applyRoleUI();
+    renderIdentitas();
+    renderMaster();
+    if (rootState.activeRole === "mapel" && typeof renderGridNilai === "function") {
+      renderGridNilai();
+    }
+    if (activeTabId === "tab-cetak") renderCetak();
+  }
     applyRoleUI();
     renderIdentitas();
     renderMaster();
