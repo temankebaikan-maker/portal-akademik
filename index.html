@@ -1182,35 +1182,21 @@
       line-height: 1.3;
       color: #000000;
     }
-    .km-pdf-bottom-split {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 28px;
-      margin-top: 6px;
-      margin-bottom: 6px;
+    .km-pdf-absen-section {
+      display: block;
+      clear: both;
+      margin-top: 8px;
+      margin-bottom: 14px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
-    .km-pdf-bottom-left {
-      flex: 1 1 48%;
-      min-width: 0;
-    }
-    .km-pdf-bottom-right {
-      flex: 1 1 48%;
-      min-width: 0;
-      padding-left: 16px;
-      font-size: 9.2pt;
-      color: #000000;
-      line-height: 1.34;
-    }
     .km-pdf-absen-table {
       width: 100%;
-      max-width: 270px;
+      max-width: 280px;
       border-collapse: collapse;
       font-size: 9pt;
       color: #000000;
-      margin-bottom: 12px;
+      margin-bottom: 0;
       break-inside: avoid;
       page-break-inside: avoid;
     }
@@ -1222,7 +1208,7 @@
     }
     .km-pdf-absen-table th, .km-pdf-absen-table td {
       border: 1px solid #000000;
-      padding: 3px 6px;
+      padding: 3.5px 7px;
       vertical-align: middle;
       line-height: 1.25;
     }
@@ -1231,38 +1217,40 @@
       text-align: center;
       font-weight: 700;
     }
-    .km-pdf-ortu-sign {
-      padding-left: 16px;
-      font-size: 9.2pt;
-      color: #000000;
-      line-height: 1.34;
+    .km-pdf-signatures-block {
+      display: block;
+      clear: both;
+      margin-top: 16px;
+      padding-top: 6px;
       break-inside: avoid;
       page-break-inside: avoid;
-    }
-    .km-pdf-sign-space {
-      height: 44px;
     }
     .km-pdf-ttd-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-top: 8px;
-      padding: 0 12px;
+      gap: 32px;
+      margin-top: 6px;
+      margin-bottom: 18px;
+      padding: 0 8px;
       font-size: 9.2pt;
       color: #000000;
       break-inside: avoid;
       page-break-inside: avoid;
     }
     .km-pdf-ttd-col {
-      flex: 0 0 46%;
+      flex: 1 1 46%;
       min-width: 0;
       text-align: left;
-      line-height: 1.34;
+      line-height: 1.35;
+    }
+    .km-pdf-sign-space {
+      height: 46px;
     }
     .km-pdf-ttd-bottom {
       display: flex;
       justify-content: center;
-      margin-top: 8px;
+      margin-top: 10px;
       font-size: 9.2pt;
       color: #000000;
       break-inside: avoid;
@@ -1270,10 +1258,9 @@
     }
     .km-pdf-ttd-center-box {
       width: 48%;
-      min-width: 210px;
-      padding-left: 16px;
+      min-width: 220px;
       text-align: left;
-      line-height: 1.34;
+      line-height: 1.35;
       break-inside: avoid;
       page-break-inside: avoid;
     }
@@ -2933,9 +2920,14 @@
         <div class="stats-grid" id="waliSummaryCards"></div>
 
         <div class="toolbar">
-          <input id="newMapelKode" placeholder="Kode Mapel (mis. EKO)" style="width:140px;" />
-          <input id="newMapelNama" placeholder="Tambah Mapel Manual (mis. Ekonomi)" style="width:240px;" />
-          <input id="newMapelTemplate" placeholder="Template kompetensi inti (opsional)..." style="flex:1; min-width:200px;" />
+          <input id="newMapelKode" placeholder="Kode Mapel (mis. EKO)" style="width:130px;" />
+          <input id="newMapelNama" placeholder="Tambah Mapel Manual (mis. Ekonomi)" style="width:220px;" />
+          <select id="newMapelKelompok" style="width:165px;" title="Pilih Kelompok Mata Pelajaran (A, B, atau C)">
+            <option value="A">Kelompok A</option>
+            <option value="B">Kelompok B</option>
+            <option value="C">Kelompok C</option>
+          </select>
+          <input id="newMapelTemplate" placeholder="Template kompetensi inti (opsional)..." style="flex:1; min-width:180px;" />
           <button type="button" class="btn btn-outline" onclick="addMapelWali()">+ Tambah Mapel Manual</button>
         </div>
 
@@ -2945,6 +2937,7 @@
               <tr>
                 <th style="width:80px;">Kode</th>
                 <th>Mata Pelajaran</th>
+                <th style="width:145px;">Kelompok (A/B/C)</th>
                 <th style="width:155px;">Status Data</th>
                 <th>Guru Pengampu</th>
                 <th>Komponen Keterampilan</th>
@@ -7477,6 +7470,21 @@
         }).join("");
   }
 
+  function getFlexibleKelompokMapel(mObj, idx) {
+    const raw = (mObj && mObj.kelompokMapel) ? String(mObj.kelompokMapel).trim().toUpperCase() : "";
+    if (raw === "A" || raw === "B" || raw === "C") return raw;
+    return classifyKelompokMapelK13(mObj, idx);
+  }
+
+  function updateKelompokMapelWali(idx, newKel) {
+    const list = rootState.waliData.daftarMapelWali || [];
+    if (!list[idx]) return;
+    const k = String(newKel || "A").trim().toUpperCase();
+    list[idx].kelompokMapel = (k === "A" || k === "B" || k === "C") ? k : "A";
+    saveState("Kelompok mapel " + list[idx].nama + " diubah ke Kelompok " + list[idx].kelompokMapel);
+    if (activeTabId === "tab-cetak") renderCetak();
+  }
+
   function renderWaliMasterSection() {
     const mapels = rootState.waliData.daftarMapelWali || [];
     const importedCount = mapels.filter(function (m) { return m.statusImpor === "diimpor"; }).length;
@@ -7497,9 +7505,15 @@
         ? '<span class="status-badge status-imported">✓ Sudah Diimpor</span>'
         : '<span class="status-badge status-pending">Menunggu (.JSON)</span>';
       const ketText = getKetLabelsText(m.komponen || [], m.aspekManual) || "-";
+      const kelVal = getFlexibleKelompokMapel(m, idx);
       return '<tr>' +
         '<td><strong>' + escapeHtml(m.kode) + '</strong></td>' +
         '<td><strong>' + escapeHtml(m.nama) + '</strong></td>' +
+        '<td><select onchange="updateKelompokMapelWali(' + idx + ', this.value)" style="padding:4px 6px; font-size:0.8rem; font-weight:700;">' +
+          '<option value="A"' + (kelVal === "A" ? ' selected' : '') + '>Kelompok A</option>' +
+          '<option value="B"' + (kelVal === "B" ? ' selected' : '') + '>Kelompok B</option>' +
+          '<option value="C"' + (kelVal === "C" ? ' selected' : '') + '>Kelompok C</option>' +
+        '</select></td>' +
         '<td>' + badgeHtml + '</td>' +
         '<td>' + escapeHtml(m.guruPengampu || "-") + '</td>' +
         '<td>' + escapeHtml(ketText) + '</td>' +
@@ -7511,6 +7525,7 @@
   function addMapelWali() {
     const kodeEl = document.getElementById("newMapelKode");
     const namaEl = document.getElementById("newMapelNama");
+    const kelEl = document.getElementById("newMapelKelompok");
     const tplEl = document.getElementById("newMapelTemplate");
     const nama = (namaEl.value || "").trim();
     if (!nama) {
@@ -7518,10 +7533,12 @@
       return;
     }
     const kode = ((kodeEl.value || "").trim() || nama.slice(0, 4).toUpperCase()).replace(/\s+/g, "");
+    const kel = (kelEl && ["A", "B", "C"].includes(kelEl.value)) ? kelEl.value : "A";
     const tpl = (tplEl.value || "").trim() || ("menguasai kompetensi dasar " + nama + " sesuai capaian pembelajaran");
     rootState.waliData.daftarMapelWali.push({
       kode: kode,
       nama: nama,
+      kelompokMapel: kel,
       komponen: [],
       template: tpl,
       statusImpor: "belum",
@@ -7531,7 +7548,7 @@
     kodeEl.value = "";
     namaEl.value = "";
     tplEl.value = "";
-    saveState("Mapel " + nama + " ditambahkan");
+    saveState("Mapel " + nama + " (Kelompok " + kel + ") ditambahkan");
     renderAll();
   }
 
@@ -7545,9 +7562,11 @@
       return;
     }
     const kode = ((kodeEl.value || "").trim() || nama.slice(0, 4).toUpperCase()).replace(/\s+/g, "");
+    const kelDefault = classifyKelompokMapelK13({ kode: kode, nama: nama }, (rootState.waliData.daftarMapelWali || []).length);
     rootState.waliData.daftarMapelWali.push({
       kode: kode,
       nama: nama,
+      kelompokMapel: kelDefault,
       komponen: [],
       template: "menguasai kompetensi dasar " + nama + " sesuai capaian pembelajaran",
       statusImpor: "belum",
@@ -7896,22 +7915,81 @@
       ? "1 (Ganjil)"
       : (id.semester === "Genap" ? "2 (Genap)" : (id.semester || "-"));
 
-    const mapelRowsHtml = mapels.length === 0
-      ? '<tr><td colspan="4" style="text-align:center;">-</td></tr>'
-      : mapels.map(function (m, mIdx) {
+    const buckets = { A: [], B: [], C: [] };
+    mapels.forEach(function (m, origIdx) {
+      const kel = getFlexibleKelompokMapel(m, origIdx);
+      buckets[kel].push({ m: m, origIdx: origIdx });
+    });
+
+    let runningNo = 1;
+    const kelompokDefs = [
+      { key: "A", title: "Kelompok A" },
+      { key: "B", title: "Kelompok B" },
+      { key: "C", title: "Kelompok C" }
+    ];
+
+    let mapelRowsHtml = "";
+    kelompokDefs.forEach(function (grp) {
+      const items = buckets[grp.key] || [];
+      mapelRowsHtml += '<tr class="k13-group-row">' +
+        '<td colspan="4" style="font-weight:700; background:#f8fafc;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+            '<span>' + escapeHtml(grp.title) + '</span>' +
+            '<span class="no-print" style="font-size:0.75rem; font-weight:600; color:#334155;">' +
+              'Pindah Mapel ke Kelompok: ' +
+              mapels.map(function (mm, mIdx) {
+                const curKel = getFlexibleKelompokMapel(mm, mIdx);
+                return '<select onchange="updateKelompokMapelWali(' + mIdx + ', this.value)" title="Ubah kelompok ' + escapeHtml(mm.nama) + '" style="padding:1px 4px; font-size:0.74rem; margin-left:3px;">' +
+                  '<option value="A"' + (curKel === "A" ? ' selected' : '') + '>' + escapeHtml(mm.kode) + ' → A</option>' +
+                  '<option value="B"' + (curKel === "B" ? ' selected' : '') + '>' + escapeHtml(mm.kode) + ' → B</option>' +
+                  '<option value="C"' + (curKel === "C" ? ' selected' : '') + '>' + escapeHtml(mm.kode) + ' → C</option>' +
+                '</select>';
+              }).join(" ") +
+            '</span>' +
+          '</div>' +
+        '</td>' +
+      '</tr>';
+
+      if (items.length === 0) {
+        mapelRowsHtml += '<tr>' +
+          '<td style="text-align:center; width:36px;">-</td>' +
+          '<td style="width:185px; color:#64748b;"><em>Belum ada mata pelajaran pada ' + escapeHtml(grp.title) + '</em></td>' +
+          '<td style="text-align:center; width:78px;">-</td>' +
+          '<td style="text-align:left;">-</td>' +
+        '</tr>';
+      } else {
+        items.forEach(function (entry) {
+          const m = entry.m;
+          const mIdx = entry.origIdx;
           const rawN = s.nilaiWali && s.nilaiWali[m.kode] !== undefined ? s.nilaiWali[m.kode] : "";
           const numN = (rawN !== "" && rawN !== null && !isNaN(parseFloat(rawN))) ? parseFloat(rawN) : null;
           const desc = (s.deskripsiWaliManual && s.deskripsiWaliManual[m.kode])
             ? s.deskripsiWaliManual[m.kode]
             : buildAutoDeskripsiMapelForWali(s, m);
 
-          return '<tr>' +
-            '<td style="text-align:center; width:36px;">' + (mIdx + 1) + '</td>' +
-            '<td style="width:185px;">' + escapeHtml(m.nama) + '</td>' +
+          mapelRowsHtml += '<tr>' +
+            '<td style="text-align:center; width:36px;">' + (runningNo++) + '</td>' +
+            '<td style="width:185px;">' +
+              '<div>' + escapeHtml(m.nama) + '</div>' +
+              '<div class="no-print" style="margin-top:2px; font-size:0.72rem; color:#475569;">' +
+                'Kelompok: ' +
+                '<select onchange="updateKelompokMapelWali(' + mIdx + ', this.value)" style="padding:1px 4px; font-size:0.72rem; font-weight:700;">' +
+                  '<option value="A"' + (grp.key === "A" ? ' selected' : '') + '>Kelompok A</option>' +
+                  '<option value="B"' + (grp.key === "B" ? ' selected' : '') + '>Kelompok B</option>' +
+                  '<option value="C"' + (grp.key === "C" ? ' selected' : '') + '>Kelompok C</option>' +
+                '</select>' +
+              '</div>' +
+            '</td>' +
             '<td style="text-align:center; width:78px;">' + (numN !== null ? numN : "-") + '</td>' +
             '<td style="text-align:left; vertical-align:top;">' + escapeHtml(desc || "-") + '</td>' +
           '</tr>';
-        }).join("");
+        });
+      }
+    });
+
+    if (!mapelRowsHtml) {
+      mapelRowsHtml = '<tr><td colspan="4" style="text-align:center;">-</td></tr>';
+    }
 
     const kokurikulerTxt = (s.kokurikuler && String(s.kokurikuler).trim()) ? String(s.kokurikuler).trim() : "";
 
@@ -7983,40 +8061,42 @@
         '<tbody><tr><td>' + (catatanWaliTxt ? escapeHtml(catatanWaliTxt) : '&nbsp;') + '</td></tr></tbody>' +
       '</table>' +
 
-      '<div class="km-pdf-bottom-split">' +
-        '<div class="km-pdf-bottom-left">' +
-          '<table class="km-pdf-absen-table">' +
-            '<thead><tr><th colspan="3">Ketidakhadiran</th></tr></thead>' +
-            '<tbody>' +
-              '<tr><td style="width:140px;">Sakit</td><td style="width:16px; text-align:center;">:</td><td>' + (kh.sakit || 0) + ' hari</td></tr>' +
-              '<tr><td>Izin</td><td style="text-align:center;">:</td><td>' + (kh.izin || 0) + ' hari</td></tr>' +
-              '<tr><td>Tanpa Keterangan</td><td style="text-align:center;">:</td><td>' + (kh.alpa || 0) + ' hari</td></tr>' +
-            '</tbody>' +
-          '</table>' +
-          '<div class="km-pdf-ortu-sign">' +
+      '<div class="km-pdf-absen-section">' +
+        '<table class="km-pdf-absen-table">' +
+          '<thead><tr><th colspan="3">Ketidakhadiran</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td style="width:145px;">Sakit</td><td style="width:16px; text-align:center;">:</td><td>' + (kh.sakit || 0) + ' hari</td></tr>' +
+            '<tr><td>Izin</td><td style="text-align:center;">:</td><td>' + (kh.izin || 0) + ' hari</td></tr>' +
+            '<tr><td>Tanpa Keterangan</td><td style="text-align:center;">:</td><td>' + (kh.alpa || 0) + ' hari</td></tr>' +
+          '</tbody>' +
+        '</table>' +
+      '</div>' +
+
+      '<div class="km-pdf-signatures-block">' +
+        '<div class="km-pdf-ttd-top">' +
+          '<div class="km-pdf-ttd-col">' +
             '<div>Mengetahui</div>' +
             '<div>Orang Tua/Wali,</div>' +
             '<div class="km-pdf-sign-space"></div>' +
             '<div>............................</div>' +
           '</div>' +
+          '<div class="km-pdf-ttd-col">' +
+            '<div>' + escapeHtml(tglCetak) + '</div>' +
+            '<div>Wali Kelas,</div>' +
+            '<div class="km-pdf-sign-space"></div>' +
+            '<div><strong style="text-decoration:underline;">' + escapeHtml(id.namaWali || "................................") + '</strong></div>' +
+            '<div>NIP. ' + escapeHtml(id.nipWali && id.nipWali.trim() ? id.nipWali.trim() : "-") + '</div>' +
+          '</div>' +
         '</div>' +
 
-        '<div class="km-pdf-bottom-right">' +
-          '<div>' + escapeHtml(tglCetak) + '</div>' +
-          '<div>Wali Kelas,</div>' +
-          '<div class="km-pdf-sign-space"></div>' +
-          '<div><strong style="text-decoration:underline;">' + escapeHtml(id.namaWali || "................................") + '</strong></div>' +
-          '<div>NIP. ' + escapeHtml(id.nipWali && id.nipWali.trim() ? id.nipWali.trim() : "-") + '</div>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="km-pdf-ttd-bottom">' +
-        '<div class="km-pdf-ttd-center-box">' +
-          '<div>Mengetahui</div>' +
-          '<div>Kepala Sekolah</div>' +
-          '<div class="km-pdf-sign-space"></div>' +
-          '<div><strong style="text-decoration:underline;">' + escapeHtml(id.namaKepsek || "................................") + '</strong></div>' +
-          '<div>NIP. ' + escapeHtml(id.nipKepsek && id.nipKepsek.trim() ? id.nipKepsek.trim() : "-") + '</div>' +
+        '<div class="km-pdf-ttd-bottom">' +
+          '<div class="km-pdf-ttd-center-box">' +
+            '<div>Mengetahui</div>' +
+            '<div>Kepala Sekolah</div>' +
+            '<div class="km-pdf-sign-space"></div>' +
+            '<div><strong style="text-decoration:underline;">' + escapeHtml(id.namaKepsek || "................................") + '</strong></div>' +
+            '<div>NIP. ' + escapeHtml(id.nipKepsek && id.nipKepsek.trim() ? id.nipKepsek.trim() : "-") + '</div>' +
+          '</div>' +
         '</div>' +
       '</div>' +
     '</div>';
